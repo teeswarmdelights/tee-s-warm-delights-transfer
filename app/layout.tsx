@@ -3,8 +3,9 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: "Tee's Warm Delights | Baked with Love in Springs",
+  description:
+    "Homemade biscuits, muffins, scones, baking classes and recipe eBooks from Tee's Warm Delights in Selcourt Estate, Springs, South Africa.",
   generator: 'v0.app',
   icons: {
     icon: [
@@ -23,14 +24,16 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-icon.png',
   },
+  openGraph: {
+    title: "Tee's Warm Delights | Baked with Love",
+    description: 'Homemade treats, baking experiences and recipes in Springs, South Africa.',
+    type: 'website',
+  },
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
-  ],
+  colorScheme: 'light',
+  themeColor: '#f4e7e5',
 }
 
 export default function RootLayout({
