@@ -18,7 +18,7 @@ import {
 const whatsappUrl = 'https://wa.me/27678106965'
 
 const brandImages = {
-  logo: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.09-P1RUsjcQWOZ24OutGcqhgOeU8InRNt.jpeg',
+  logo: '/images/tee-warm-delights-logo.png',
   tote: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.12%20%281%29-b3BVbRXJLkGaD1DcEEk4F3nrqsabaw.jpeg',
   moved: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.09-P1RUsjcQWOZ24OutGcqhgOeU8InRNt.jpeg',
   biscuitJournal: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.13-Pr9bzR23ChSmQFvG8H1Ez35mW2yEtu.jpeg',
@@ -138,6 +138,7 @@ const assortedSconePrices = {
 }
 
 const navItems = [
+  { label: 'Home', href: '/' },
   { label: 'Our delights', href: '/our-delights' },
   { label: 'Menu & prices', href: '/menu-prices' },
   { label: 'Baking classes', href: '/baking-classes' },
@@ -375,7 +376,10 @@ function Hero() {
       <div className="hero-inner">
         <div className="hero-copy">
           <p className="eyebrow hero-eyebrow"><span /> BAKED WITH LOVE</p>
-          <h1><span>TEE&apos;S WARM</span><span className="hero-title-second">DELIGHTS<span className="title-period">.</span></span></h1>
+          <h1>
+            <span className="sr-only">Tee&apos;s Warm Delights</span>
+            <span className="hero-brand-image" aria-hidden="true" style={{ backgroundImage: `url("${brandImages.logo}")` }} />
+          </h1>
           <p className="hero-tagline">Where every bite is made with love.</p>
           <div className="active-category" aria-live="polite" aria-atomic="true">
             <span className="category-rule" />
