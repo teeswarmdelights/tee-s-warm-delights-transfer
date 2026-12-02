@@ -19,7 +19,7 @@ const whatsappUrl = 'https://wa.me/27678106965'
 
 const brandImages = {
   logo: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.09-P1RUsjcQWOZ24OutGcqhgOeU8InRNt.jpeg',
-  tote: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.12%20%281%29-mJnJHbcPS4mcsNPTxYglGpaepkL0TG.jpeg',
+  tote: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.12%20%281%29-b3BVbRXJLkGaD1DcEEk4F3nrqsabaw.jpeg',
   moved: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.09-P1RUsjcQWOZ24OutGcqhgOeU8InRNt.jpeg',
   biscuitJournal: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.13-Pr9bzR23ChSmQFvG8H1Ez35mW2yEtu.jpeg',
   classPoster: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.04-tRqnWe7b8ERLNurSVyBY50Kdou634j.jpeg',
