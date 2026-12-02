@@ -1,7 +1,9 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { bakeryProducts } from '@/lib/bakery-products'
 import {
   ArrowDown,
   ArrowRight,
@@ -9,63 +11,139 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Sparkles,
   X,
 } from 'lucide-react'
 
 const whatsappUrl = 'https://wa.me/27678106965'
 
+const brandImages = {
+  logo: '/images/tee-warm-delights-logo.png',
+  tote: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.12%20%281%29-b3BVbRXJLkGaD1DcEEk4F3nrqsabaw.jpeg',
+  moved: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.09-P1RUsjcQWOZ24OutGcqhgOeU8InRNt.jpeg',
+  biscuitJournal: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.13-Pr9bzR23ChSmQFvG8H1Ez35mW2yEtu.jpeg',
+  classPoster: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.04-tRqnWe7b8ERLNurSVyBY50Kdou634j.jpeg',
+  classMenu: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.12-72DFBnW4FSjrUXhTnlQEclWbSc1TwO.jpeg',
+  sconeMenu: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.10-ISSihAmxr7A6nKuYq6PVAnnt5RiOlM.jpeg',
+  muffinMenu: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.10%20%281%29-z1NtUIbhWuFU7b0SMT3pRFfop1jfCC.jpeg',
+  ebookOffer: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.23.38-ycSmrIqy24fMKmCAc8W8WonkJQ2AIx.jpeg',
+}
+
 const showcases = [
   {
     title: 'Assorted biscuits',
     eyebrow: 'A LITTLE SOMETHING SWEET',
-    image: '/images/biscuits.png',
-    alt: 'Homemade biscuits including jam biscuits, shortbread and coconut oat crunchies',
+    image: '/images/biscuits.webp',
+    imagePosition: '50% 53%',
+    imageScale: 1.08,
+    alt: 'A circle crop of assorted homemade biscuits',
     color: '#f5e6e2',
   },
   {
     title: 'Muffins & queen cakes',
     eyebrow: 'FRESH FROM THE OVEN',
-    image: '/images/muffins.png',
-    alt: 'Freshly baked muffins and delicate queen cakes',
+    image: '/images/muffins.webp',
+    imagePosition: '61% 55%',
+    imageScale: 1.08,
+    alt: 'A circle crop of freshly baked muffins and queen cakes',
     color: '#f8f1e8',
   },
   {
     title: 'Freshly baked scones',
     eyebrow: 'A MOMENT TO SLOW DOWN',
-    image: '/images/scones.png',
-    alt: 'Golden homemade scones served with jam and cream',
+    image: '/images/scones.webp',
+    imagePosition: '51% 54%',
+    imageScale: 1.08,
+    alt: 'A circle crop of freshly baked scones',
     color: '#f0e3df',
   },
   {
     title: 'Baking experiences',
     eyebrow: 'LEARN, MAKE, TAKE HOME',
-    image: '/images/baking-studio.png',
-    alt: 'Hands rolling biscuit dough in a welcoming baking studio',
+    image: '/images/baking-studio.webp',
+    imagePosition: '43% 55%',
+    imageScale: 1.08,
+    alt: 'A circle crop of a hands-on baking experience',
     color: '#f6eee3',
   },
   {
     title: 'Baking recipe eBooks',
     eyebrow: 'A LITTLE INSPIRATION',
-    image: '/images/recipe-collection.png',
-    alt: 'A linen recipe journal beside freshly baked treats',
+    image: '/images/recipe-collection.webp',
+    imagePosition: '50% 54%',
+    imageScale: 1.08,
+    alt: 'A circle crop of a baking recipe collection',
     color: '#f4e7e8',
   },
 ]
 
-const treats = [
-  { title: 'Assorted biscuits', note: 'A box full of little favourites', image: '/images/biscuits.png', alt: 'Assorted homemade biscuits on a ceramic plate' },
-  { title: 'Muffins', note: 'Golden tops, tender middles', image: '/images/muffins.png', alt: 'Freshly baked golden muffins' },
-  { title: 'Queen cakes', note: 'Small cakes, lovely moments', image: '/images/muffins.png', alt: 'Delicate queen cakes with soft icing' },
-  { title: 'Scones', note: 'Plain, flavoured and made with care', image: '/images/scones.png', alt: 'Homemade scones with jam and cream' },
-  { title: 'Snowballs', note: 'A soft, coconut-dusted delight', image: '/images/snowballs.png', alt: 'Coconut-covered snowball cakes' },
-  { title: 'Homemade treats', note: 'Something lovely for the table', image: '/images/welcome-bakery.png', alt: 'A welcoming bakery counter with freshly baked treats' },
-]
+const biscuitPrices = {
+  caption: 'Biscuits & snowballs',
+  columns: ['Product', '3L Box', '6L Box', '10L Bucket', '20L Bucket'],
+  rows: [
+    ['Assorted biscuits (8 flavours)', 'R350', 'R650', 'R1,050', 'R1,950'],
+    ['Jam tarts', 'R350', 'R650', 'R1,050', 'R1,900'],
+    ['Milky shortbread', 'R300', 'R550', 'R900', 'R1,650'],
+    ['Ginger biscuits', 'R300', 'R550', '—', '—'],
+    ['Coconut oat crunchies', 'R350', 'R650', 'R1,000', 'R1,850'],
+    ['Choc coconut creams', 'R450', 'R850', 'R1,350', 'R2,100'],
+    ['Melting moments', 'R280', 'R500', 'R800', 'R1,500'],
+    ["Tee's assorted choc creams", 'R500', 'R900', 'R1,400', 'R2,600'],
+    ['Snowballs with cream', 'R280', 'R520', '—', '—'],
+  ],
+}
+
+const muffinPrices = {
+  caption: 'Muffin flavours',
+  columns: ['Flavour', '3L Box', '5L Bucket', '10L Bucket', '20L Bucket'],
+  rows: [
+    ['Chocolate', 'R320', 'R500', 'R900', 'R1,650'],
+    ['Lemon blueberry', 'R370', 'R580', 'R1,050', 'R1,950'],
+    ['Red velvet', 'R350', 'R550', 'R1,000', 'R1,850'],
+    ['Vanilla', 'R300', 'R470', 'R850', 'R1,600'],
+  ],
+}
+
+const assortedMuffinPrices = {
+  caption: 'Assorted muffins (3 flavours)',
+  columns: ['Size', 'Price'],
+  rows: [['6L Box', 'R650'], ['10L Bucket', 'R1,150'], ['20L Bucket', 'R2,100']],
+}
+
+const queenCakePrices = {
+  caption: 'Queen cakes',
+  columns: ['Size', 'Price'],
+  rows: [['3L Box', 'R300'], ['6L Box', 'R550'], ['10L Bucket', 'R850'], ['20L Bucket', 'R1,600']],
+}
+
+const sconePrices = {
+  caption: 'Scone flavours',
+  columns: ['Flavour', '3L Box', '6L Box', '10L Bucket', '20L Bucket'],
+  rows: [
+    ['Coconut', 'R300', 'R480', 'R750', 'R1,400'],
+    ['Apple cinnamon', 'R310', 'R500', 'R780', 'R1,450'],
+    ['Lemon blueberry', 'R300', 'R480', 'R750', 'R1,400'],
+    ['Lemon poppyseed', 'R290', 'R460', 'R720', 'R1,350'],
+    ['Vanilla custard', 'R290', 'R460', 'R720', 'R1,350'],
+    ['Orange cinnamon', 'R300', 'R500', 'R750', 'R1,400'],
+    ['Vanilla custard & condensed milk', 'R320', 'R520', 'R800', 'R1,500'],
+    ['Plain scones', 'R280', 'R450', 'R700', 'R1,300'],
+  ],
+}
+
+const assortedSconePrices = {
+  caption: '3-flavour assorted scones',
+  columns: ['Size', 'Price'],
+  rows: [['6L Box', 'R550'], ['10L Bucket', 'R850'], ['20L Bucket', 'R1,600']],
+}
 
 const navItems = [
-  { label: 'Our delights', href: '#delights' },
-  { label: 'Baking classes', href: '#classes' },
-  { label: 'Recipe eBooks', href: '#recipes' },
-  { label: 'Our story', href: '#about' },
+  { label: 'Home', href: '/' },
+  { label: 'Our delights', href: '/our-delights' },
+  { label: 'Menu & prices', href: '/menu-prices' },
+  { label: 'Baking classes', href: '/baking-classes' },
+  { label: 'Recipe eBooks', href: '/recipe-ebooks' },
+  { label: 'Our story', href: '/our-story' },
 ]
 
 function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -92,22 +170,21 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
   return <div ref={ref} className={`reveal ${className}`}>{children}</div>
 }
 
-function Header() {
+export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <header className="site-header">
-      <a className="wordmark" href="#home" aria-label="Tee's Warm Delights home">
-        <span className="wordmark-script">tee&apos;s</span>
-        <span className="wordmark-sub">WARM DELIGHTS</span>
-      </a>
+      <Link className="wordmark" href="/" aria-label="Tee's Warm Delights home">
+        <span className="wordmark-logo" role="img" aria-label="Tee's Warm Delights logo" style={{ backgroundImage: `url("${brandImages.logo}")` }} />
+      </Link>
       <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
         {navItems.map((item) => (
-          <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
+          <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
         ))}
-        <a className="nav-contact" href="#contact" onClick={() => setMenuOpen(false)}>
+        <Link className="nav-contact" href="/contact" onClick={() => setMenuOpen(false)}>
           Get in touch <ArrowUpRight size={14} strokeWidth={1.6} />
-        </a>
+        </Link>
       </nav>
       <button
         className="menu-toggle"
@@ -122,29 +199,166 @@ function Header() {
   )
 }
 
-function RotatingShowcase({ activeIndex }: { activeIndex: number }) {
+function easeTurn(value: number) {
+  const x1 = 0.42
+  const x2 = 0.58
+  let parameter = value
+
+  for (let iteration = 0; iteration < 5; iteration += 1) {
+    const inverse = 1 - parameter
+    const curveX = 3 * inverse * inverse * parameter * x1 + 3 * inverse * parameter * parameter * x2 + parameter ** 3
+    const slope = 3 * inverse * inverse * x1 + 6 * inverse * parameter * (x2 - x1) + 3 * parameter * parameter * (1 - x2)
+    if (Math.abs(slope) < 0.0001) break
+    parameter -= (curveX - value) / slope
+  }
+
+  const inverse = 1 - parameter
+  return 3 * inverse * parameter * parameter + parameter ** 3
+}
+
+function blendColors(start: string, end: string, progress: number) {
+  const from = start.match(/[\da-f]{2}/gi)?.map((part) => Number.parseInt(part, 16)) ?? [0, 0, 0]
+  const to = end.match(/[\da-f]{2}/gi)?.map((part) => Number.parseInt(part, 16)) ?? [0, 0, 0]
+  const channels = from.map((channel, index) => Math.round(channel + (to[index] - channel) * progress))
+  return `rgb(${channels.join(', ')})`
+}
+
+function RotatingShowcase({
+  activeIndex,
+  onActiveIndexChange,
+  heroRef,
+}: {
+  activeIndex: number
+  onActiveIndexChange: (index: number) => void
+  heroRef: React.RefObject<HTMLElement | null>
+}) {
+  const stageRef = useRef<HTMLDivElement>(null)
+  const ringRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([])
+
+  useEffect(() => {
+    const stage = stageRef.current
+    const ring = ringRef.current
+    const hero = heroRef.current
+    if (!stage || !ring || !hero) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const hold = reducedMotion ? 3000 : 1400
+    const turn = reducedMotion ? 1 : 500
+    const cycle = hold + turn
+    let step = 0
+    let lastActiveIndex = 0
+    let phaseStart = performance.now()
+    let previousFrame = phaseStart
+    let stageWidth = stage.clientWidth
+    let stageHeight = stage.clientHeight
+    let frame = 0
+
+    const measure = () => {
+      stageWidth = stage.clientWidth
+      stageHeight = stage.clientHeight
+    }
+
+    const draw = (position: number, currentStep: number, progress: number) => {
+      const centerX = stageWidth * 0.52
+      const centerY = stageHeight * 0.06
+      const radius = stageWidth * 0.366
+      const diameter = Math.min(stageWidth * 0.47, 330)
+      const nextStep = (currentStep + 1) % showcases.length
+      const background = blendColors(showcases[currentStep].color, showcases[nextStep].color, progress)
+      hero.style.setProperty('--hero-tone', background)
+      ring.style.left = `${centerX}px`
+      ring.style.top = `${centerY}px`
+      ring.style.transform = `translate(-50%, -50%) rotate(${position * 72}deg)`
+
+      showcases.forEach((_, index) => {
+        const card = cardRefs.current[index]
+        if (!card) return
+
+        let difference = ((index - position) % showcases.length + showcases.length) % showcases.length
+        if (difference >= showcases.length / 2) difference -= showcases.length
+        const angle = (90 - difference * 72) * (Math.PI / 180)
+        const distance = Math.abs(difference)
+        const smallRatio = 0.54
+        const scale = distance <= 1
+          ? 1 + (smallRatio - 1) * distance
+          : smallRatio - (distance - 1) * 0.08
+        const x = centerX + radius * Math.cos(angle)
+        const y = centerY + radius * Math.sin(angle)
+
+        card.style.left = `${x}px`
+        card.style.top = `${y}px`
+        card.style.width = `${diameter}px`
+        card.style.zIndex = `${4 + Math.round(100 - distance * 20)}`
+        card.style.transform = `translate(-50%, -50%) scale(${scale})`
+      })
+    }
+
+    const update = (now: number) => {
+      if (now - previousFrame > 250) phaseStart = now
+      previousFrame = now
+
+      let elapsed = now - phaseStart
+      while (elapsed >= cycle) {
+        step = (step + 1) % showcases.length
+        phaseStart += cycle
+        elapsed = now - phaseStart
+      }
+
+      const progress = reducedMotion ? 0 : elapsed < hold ? 0 : easeTurn(Math.min(1, (elapsed - hold) / turn))
+      const position = step + progress
+      const nextActiveIndex = reducedMotion ? step : (step + (progress >= 0.5 ? 1 : 0)) % showcases.length
+      if (nextActiveIndex !== lastActiveIndex) {
+        lastActiveIndex = nextActiveIndex
+        onActiveIndexChange(nextActiveIndex)
+      }
+
+      draw(position, step, progress)
+      frame = window.requestAnimationFrame(update)
+    }
+
+    measure()
+    window.addEventListener('resize', measure)
+    if (reducedMotion) {
+      draw(0, 0, 0)
+      const interval = window.setInterval(() => {
+        step = (step + 1) % showcases.length
+        lastActiveIndex = step
+        onActiveIndexChange(step)
+        draw(step, step, 0)
+      }, 3000)
+      return () => {
+        window.removeEventListener('resize', measure)
+        window.clearInterval(interval)
+      }
+    }
+
+    frame = window.requestAnimationFrame(update)
+    return () => {
+      window.removeEventListener('resize', measure)
+      window.cancelAnimationFrame(frame)
+    }
+  }, [heroRef, onActiveIndexChange])
+
   return (
-    <div className="showcase-stage" aria-label="Rotating showcase of bakery treats, classes, and recipes">
+    <div ref={stageRef} className="showcase-stage" aria-label="Rotating showcase of bakery treats, classes, and recipes">
       <div className="turntable-shadow" aria-hidden="true" />
-      <div className="turntable" aria-hidden="true">
+      <div ref={ringRef} className="turntable" aria-hidden="true">
         <span className="turntable-inlay" />
       </div>
-      {showcases.map((item, index) => {
-        const slot = (index - activeIndex + showcases.length) % showcases.length
-        return (
-          <div
-            className={`showcase-card slot-${slot}${slot === 0 ? ' is-featured' : ''}`}
-            key={item.title}
-            aria-hidden={slot !== 0}
-            style={{ '--card-tint': item.color } as React.CSSProperties}
-          >
-            <div className="showcase-photo">
-              <Image src={item.image} alt={item.alt} fill sizes="(max-width: 700px) 48vw, 330px" priority={index === 0} />
-            </div>
-            <span className="card-number">0{index + 1}</span>
+      {showcases.map((item, index) => (
+        <div
+          className={`showcase-card${index === activeIndex ? ' is-featured' : ''}`}
+          key={item.title}
+          ref={(element) => { cardRefs.current[index] = element }}
+          aria-hidden={index !== activeIndex}
+          style={{ '--card-tint': item.color } as React.CSSProperties}
+        >
+          <div className="showcase-photo">
+            <Image src={item.image} alt={item.alt} fill unoptimized sizes="(max-width: 700px) 48vw, 330px" priority={index === 0} style={{ objectPosition: item.imagePosition, transform: `scale(${item.imageScale})`, transformOrigin: item.imagePosition }} />
           </div>
-        )
-      })}
+        </div>
+      ))}
       <span className="stage-caption">FRESHLY MADE · ALWAYS WITH LOVE</span>
     </div>
   )
@@ -152,23 +366,20 @@ function RotatingShowcase({ activeIndex }: { activeIndex: number }) {
 
 function Hero() {
   const [activeIndex, setActiveIndex] = useState(0)
+  const heroRef = useRef<HTMLElement>(null)
   const active = showcases[activeIndex]
 
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setActiveIndex((current) => (current - 1 + showcases.length) % showcases.length)
-    }, 1900)
-    return () => window.clearInterval(interval)
-  }, [])
-
   return (
-    <section className="hero" id="home" style={{ '--hero-tone': active.color } as React.CSSProperties}>
+    <section ref={heroRef} className="hero" id="home" style={{ '--hero-tone': showcases[0].color } as React.CSSProperties}>
       <div className="hero-grain" aria-hidden="true" />
       <Header />
       <div className="hero-inner">
         <div className="hero-copy">
           <p className="eyebrow hero-eyebrow"><span /> BAKED WITH LOVE</p>
-          <h1><span>TEE&apos;S WARM</span><span className="hero-title-second">DELIGHTS<span className="title-period">.</span></span></h1>
+          <h1>
+            <span className="sr-only">Tee&apos;s Warm Delights</span>
+            <span className="hero-brand-image" aria-hidden="true" style={{ backgroundImage: `url("${brandImages.logo}")` }} />
+          </h1>
           <p className="hero-tagline">Where every bite is made with love.</p>
           <div className="active-category" aria-live="polite" aria-atomic="true">
             <span className="category-rule" />
@@ -177,13 +388,13 @@ function Hero() {
               <strong>{active.title}</strong>
             </div>
           </div>
-          <a className="button button-dark hero-button" href="#delights">
+          <Link className="button button-dark hero-button" href="/our-delights">
             Explore our delights <ArrowRight size={16} strokeWidth={1.5} />
-          </a>
-          <a className="scroll-cue" href="#welcome"><span>SCROLL TO DISCOVER</span><ArrowDown size={13} strokeWidth={1.5} /></a>
+          </Link>
+          <Link className="scroll-cue" href="/our-story"><span>SCROLL TO DISCOVER</span><ArrowDown size={13} strokeWidth={1.5} /></Link>
         </div>
-        <RotatingShowcase activeIndex={activeIndex} />
-        <div className="hero-stamp" aria-hidden="true"><span>SMALL BATCH</span><i>✳</i><span>MADE WITH LOVE</span></div>
+        <RotatingShowcase activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} heroRef={heroRef} />
+        <div className="hero-stamp" aria-hidden="true"><span>SMALL BATCH</span><Sparkles size={19} strokeWidth={1.3} /><span>MADE WITH LOVE</span></div>
       </div>
       <div className="hero-bottomline"><span>SELCOURT ESTATE · SPRINGS, SOUTH AFRICA</span><span>HOMEMADE HAPPINESS, EVERY DAY</span></div>
     </section>
@@ -196,9 +407,9 @@ function Welcome() {
       <div className="welcome-grid page-width">
         <Reveal className="welcome-photo-wrap">
           <div className="welcome-photo-frame">
-            <Image src="/images/welcome-bakery.png" alt="Freshly baked biscuits and a cup of coffee on a sunlit bakery counter" fill sizes="(max-width: 760px) 90vw, 46vw" />
+            <Image src={brandImages.tote} alt="Tee's Warm Delights logo printed on the bakery's cream tote bag" fill unoptimized sizes="(max-width: 760px) 90vw, 46vw" style={{ objectPosition: '50% 50%', transform: 'scale(1.08)' }} />
           </div>
-          <div className="photo-note"><span>MADE IN SMALL BATCHES</span><span className="note-flower">✳</span></div>
+          <div className="photo-note"><span>MADE IN SMALL BATCHES</span><Sparkles className="note-flower" size={17} strokeWidth={1.3} aria-hidden="true" /></div>
           <div className="photo-number">01 <span>/ A WARM WELCOME</span></div>
         </Reveal>
         <Reveal className="welcome-copy">
@@ -206,14 +417,14 @@ function Welcome() {
           <h2>A Little Taste of <em>Homemade</em> Happiness.</h2>
           <p className="body-copy">Discover freshly prepared treats, delicious flavours and memorable baking experiences. At Tee&apos;s Warm Delights, every creation is made with passion and love.</p>
           <p className="body-copy body-copy-small">From the first stir to the last little crumb, we believe the best things are made to be shared.</p>
-          <a className="text-link" href="#about">A little about us <ArrowUpRight size={15} strokeWidth={1.5} /></a>
+          <Link className="text-link" href="/our-story">A little about us <ArrowUpRight size={15} strokeWidth={1.5} /></Link>
         </Reveal>
       </div>
     </section>
   )
 }
 
-function Delights() {
+export function Delights() {
   return (
     <section className="delights section-pad" id="delights">
       <div className="page-width">
@@ -225,25 +436,72 @@ function Delights() {
           <p className="section-intro">A few of our much-loved homemade delights, ready to make an ordinary day feel a little more special.</p>
         </Reveal>
         <div className="treat-grid">
-          {treats.map((treat, index) => (
-            <Reveal className={`treat-item treat-item-${index + 1}`} key={treat.title}>
-              <a className="treat-card" href="#contact" aria-label={`Enquire about ${treat.title}`}>
+          {bakeryProducts.map((treat, index) => (
+            <Reveal className={`treat-item treat-item-${index + 1}`} key={treat.slug}>
+              <Link className="treat-card" href={`/delights/${treat.slug}`} aria-label={`Explore ${treat.title} with its animated 3D model`}>
                 <div className="treat-image">
-                  <Image src={treat.image} alt={treat.alt} fill sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 22vw" />
+                  <Image src={treat.image} alt={treat.alt} fill unoptimized loading={index === 0 ? 'eager' : 'lazy'} sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 22vw" style={{ objectPosition: treat.position, transform: `scale(${treat.scale})`, transformOrigin: treat.position }} />
                   <span className="treat-arrow"><ArrowUpRight size={17} strokeWidth={1.5} /></span>
                 </div>
                 <div className="treat-details"><span className="treat-index">0{index + 1}</span><div><h3>{treat.title}</h3><p>{treat.note}</p></div></div>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>
-        <div className="delight-footer"><span>GOOD THINGS TAKE A LITTLE LOVE.</span><a className="text-link" href={whatsappUrl} target="_blank" rel="noreferrer">Ask about today&apos;s treats <ArrowUpRight size={15} strokeWidth={1.5} /></a></div>
+        <div className="treat-notes">
+          <div><span>BISCUIT TIN FAVOURITES</span><p>Jam tarts · milky shortbread · ginger biscuits · coconut oat crunchies · chocolate coconut creams · melting moments</p></div>
+          <div><span>FROM THE OVEN</span><p>Muffins in different flavours · queen cakes · plain and flavoured scones · snowballs with cream</p></div>
+        </div>
+        <div className="delight-footer"><span>GOOD THINGS TAKE A LITTLE LOVE.</span><Link className="text-link" href="/menu-prices">See menu &amp; prices <ArrowUpRight size={15} strokeWidth={1.5} /></Link></div>
       </div>
     </section>
   )
 }
 
-function Classes() {
+function PriceTable({ table }: { table: { caption: string; columns: string[]; rows: string[][] } }) {
+  return (
+    <div className="menu-table-scroll" tabIndex={0} aria-label={`Scrollable ${table.caption} price table`}>
+      <table className="menu-table">
+        <caption>{table.caption}</caption>
+        <thead><tr>{table.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
+        <tbody>{table.rows.map((row) => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={`${row[0]}-${index}`}>{cell}</th> : <td key={`${row[0]}-${index}`}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  )
+}
+
+export function MenuPrices() {
+  return (
+    <section className="menu-prices section-pad" id="menu">
+      <div className="page-width">
+        <Reveal className="section-heading menu-heading">
+          <div><p className="eyebrow"><span /> FROM TEE&apos;S KITCHEN</p><h2>Good things, <em>made to share.</em></h2></div>
+          <p className="section-intro">Browse the bakery&apos;s 2026 product list, transcribed from the supplied price sheets. Packaging is included; collection or delivery is arranged separately.</p>
+        </Reveal>
+        <div className="menu-accordion">
+          <details className="menu-group" open>
+            <summary><span className="menu-group-number">01</span><span>Biscuits &amp; snowballs</span><span className="menu-summary-note">9 favourites</span></summary>
+            <PriceTable table={biscuitPrices} />
+          </details>
+          <details className="menu-group">
+            <summary><span className="menu-group-number">02</span><span>Muffins &amp; queen cakes</span><span className="menu-summary-note">Flavours &amp; sizes</span></summary>
+            <PriceTable table={muffinPrices} />
+            <div className="menu-subtables"><PriceTable table={assortedMuffinPrices} /><PriceTable table={queenCakePrices} /></div>
+          </details>
+          <details className="menu-group">
+            <summary><span className="menu-group-number">03</span><span>Flavoured &amp; plain scones</span><span className="menu-summary-note">8 flavours</span></summary>
+            <PriceTable table={sconePrices} />
+            <PriceTable table={assortedSconePrices} />
+          </details>
+        </div>
+        <p className="menu-disclaimer">Prices are shown as listed on the supplied 2026 sheets. Please confirm current prices and availability when ordering.</p>
+        <a className="button button-dark menu-order" href={`${whatsappUrl}?text=${encodeURIComponent('Hello Tee\'s Warm Delights, I\'d like to ask about your menu and prices.')}`} target="_blank" rel="noreferrer">Ask about an order <ArrowUpRight size={16} strokeWidth={1.5} /></a>
+      </div>
+    </section>
+  )
+}
+
+export function Classes() {
   return (
     <section className="classes section-pad" id="classes">
       <div className="class-grid page-width">
@@ -258,16 +516,16 @@ function Classes() {
           <p className="class-footnote">Get in touch for current class details and arrangements.</p>
         </Reveal>
         <Reveal className="class-image-wrap">
-          <div className="class-image"><Image src="/images/baking-studio.png" alt="Hands-on baking experience with biscuit dough prepared on a marble counter" fill sizes="(max-width: 760px) 90vw, 43vw" /></div>
+          <div className="class-image"><Image src={brandImages.classPoster} alt="Baked goods and biscuit tray featured in Tee's baking class poster" fill unoptimized sizes="(max-width: 760px) 90vw, 43vw" style={{ objectPosition: '22% 46%', transform: 'scale(1.12)' }} /></div>
           <div className="class-image-caption"><span>LEARN SOMETHING LOVELY</span><span>SPRINGS, SOUTH AFRICA</span></div>
-          <div className="class-roundel" aria-hidden="true"><span>ROLL · MIX · BAKE</span><i>✳</i><span>TAKE HOME JOY</span></div>
+          <div className="class-roundel" aria-hidden="true"><span>ROLL · MIX · BAKE</span><Sparkles size={18} strokeWidth={1.3} /><span>TAKE HOME JOY</span></div>
         </Reveal>
       </div>
     </section>
   )
 }
 
-function Recipes() {
+export function Recipes() {
   return (
     <section className="recipes section-pad" id="recipes">
       <div className="recipes-grid page-width">
@@ -282,12 +540,12 @@ function Recipes() {
         </Reveal>
         <Reveal className="recipe-art-wrap">
           <div className="recipe-art-halo" />
-          <div className="recipe-art-photo"><Image src="/images/recipe-collection.png" alt="A linen-bound recipe journal and home-baked treats" fill sizes="(max-width: 760px) 82vw, 42vw" /></div>
+          <div className="recipe-art-photo"><Image src={brandImages.ebookOffer} alt="Tee's Warm Delights recipe eBook collection and baking inspiration" fill unoptimized sizes="(max-width: 760px) 82vw, 42vw" style={{ objectPosition: '63% 45%', transform: 'scale(1.18)' }} /></div>
           <div className="recipe-book" aria-label="A recipe collection from Tee's Warm Delights">
             <div className="book-edge" />
             <div className="book-cover">
               <span className="book-brand">TEE&apos;S WARM DELIGHTS</span>
-              <span className="book-flower">✳</span>
+              <Sparkles className="book-flower" size={28} strokeWidth={1.1} aria-hidden="true" />
               <span className="book-title">The joy of<br /><em>homemade</em></span>
               <span className="book-subtitle">RECIPES FROM OUR KITCHEN</span>
               <span className="book-rule" />
@@ -300,14 +558,14 @@ function Recipes() {
   )
 }
 
-function About() {
+export function About() {
   return (
     <section className="about section-pad" id="about">
       <Reveal className="about-inner page-width">
         <p className="eyebrow"><span /> A LITTLE ABOUT US</p>
         <h2>Good food. Warm company.<br /><em>A little bit of magic.</em></h2>
         <p className="about-copy">Tee&apos;s Warm Delights is a bakery, coffee shop and baking studio built around the simple joy of making something delicious. We&apos;re here for the shared treats, the new skills and the small moments that stay with you.</p>
-        <div className="about-signoff"><span className="signoff-flower">✳</span><span>Come as you are. Leave with something lovely.</span></div>
+        <div className="about-signoff"><Sparkles className="signoff-flower" size={18} strokeWidth={1.3} aria-hidden="true" /><span>Come as you are. Leave with something lovely.</span></div>
       </Reveal>
       <span className="about-decoration about-decoration-left" aria-hidden="true">T</span>
       <span className="about-decoration about-decoration-right" aria-hidden="true">W</span>
@@ -315,7 +573,7 @@ function About() {
   )
 }
 
-function Contact() {
+export function Contact() {
   return (
     <section className="contact section-pad" id="contact">
       <div className="contact-inner page-width">
@@ -339,16 +597,58 @@ function Contact() {
   )
 }
 
+function HomeDestinations() {
+  const destinations = [...navItems, { label: 'Get in touch', href: '/contact' }]
+
+  return (
+    <section className="home-pathways section-pad" aria-labelledby="home-pathways-title">
+      <div className="page-width">
+        <div className="home-pathways-heading">
+          <p className="eyebrow"><span /> A LITTLE MORE TO EXPLORE</p>
+          <h2 id="home-pathways-title">Find your <em>something lovely.</em></h2>
+        </div>
+        <div className="home-path-grid">
+          {destinations.map((destination, index) => (
+            <Link className="home-path-card" href={destination.href} key={destination.href}>
+              <span className="home-path-index">0{index + 1}</span>
+              <span className="home-path-label">{destination.label}</span>
+              <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function BakeryPageFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="bakery-site bakery-route">
+      <Header />
+      {children}
+      <footer className="route-footer">
+        <div className="page-width route-footer-inner">
+          <div>
+            <Link className="route-footer-brand" href="/">TEE&apos;S WARM DELIGHTS</Link>
+            <p>Made with care in Springs, South Africa.</p>
+          </div>
+          <nav aria-label="Footer navigation">
+            {[...navItems, { label: 'Get in touch', href: '/contact' }].map((item) => (
+              <Link href={item.href} key={item.href}>{item.label}</Link>
+            ))}
+          </nav>
+        </div>
+      </footer>
+    </main>
+  )
+}
+
 export default function BakeryHomepage() {
   return (
     <main className="bakery-site">
       <Hero />
       <Welcome />
-      <Delights />
-      <Classes />
-      <Recipes />
-      <About />
-      <Contact />
+      <HomeDestinations />
     </main>
   )
 }
