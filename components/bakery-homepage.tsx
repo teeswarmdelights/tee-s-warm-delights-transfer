@@ -1,7 +1,9 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { bakeryProducts } from '@/lib/bakery-products'
 import {
   ArrowDown,
   ArrowRight,
@@ -75,15 +77,6 @@ const showcases = [
   },
 ]
 
-const treats = [
-  { title: 'Assorted biscuits', note: 'A box full of little favourites', image: brandImages.biscuitJournal, position: '65% 56%', scale: 2.2, alt: 'Tee’s biscuit selection with jam biscuits, shortbread and assorted cookies' },
-  { title: 'Muffins', note: 'Golden tops, tender middles', image: brandImages.moved, position: '13% 31%', scale: 2.5, alt: 'Freshly baked muffins from Tee’s Warm Delights' },
-  { title: 'Queen cakes', note: 'Small cakes, lovely moments', image: brandImages.moved, position: '13% 31%', scale: 2.5, alt: 'Freshly baked muffins and queen cakes from Tee’s Warm Delights' },
-  { title: 'Scones', note: 'Plain, flavoured and made with care', image: brandImages.classMenu, position: '14% 31%', scale: 2.5, alt: 'Freshly baked scones featured in Tee’s baking class poster' },
-  { title: 'Snowballs', note: 'A soft, coconut-dusted delight', image: brandImages.biscuitJournal, position: '66% 61%', scale: 2.3, alt: 'Tee’s homemade biscuit and treat selection' },
-  { title: 'Homemade treats', note: 'Something lovely for the table', image: brandImages.biscuitJournal, position: '63% 56%', scale: 2.2, alt: 'A selection of homemade treats from Tee’s Warm Delights' },
-]
-
 const biscuitPrices = {
   caption: 'Biscuits & snowballs',
   columns: ['Product', '3L Box', '6L Box', '10L Bucket', '20L Bucket'],
@@ -145,11 +138,11 @@ const assortedSconePrices = {
 }
 
 const navItems = [
-  { label: 'Our delights', href: '#delights' },
-  { label: 'Menu & prices', href: '#menu' },
-  { label: 'Baking classes', href: '#classes' },
-  { label: 'Recipe eBooks', href: '#recipes' },
-  { label: 'Our story', href: '#about' },
+  { label: 'Our delights', href: '/our-delights' },
+  { label: 'Menu & prices', href: '/menu-prices' },
+  { label: 'Baking classes', href: '/baking-classes' },
+  { label: 'Recipe eBooks', href: '/recipe-ebooks' },
+  { label: 'Our story', href: '/our-story' },
 ]
 
 function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -176,21 +169,21 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
   return <div ref={ref} className={`reveal ${className}`}>{children}</div>
 }
 
-function Header() {
+export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <header className="site-header">
-      <a className="wordmark" href="#home" aria-label="Tee's Warm Delights home">
+      <Link className="wordmark" href="/" aria-label="Tee's Warm Delights home">
         <span className="wordmark-logo" role="img" aria-label="Tee's Warm Delights logo" style={{ backgroundImage: `url("${brandImages.logo}")` }} />
-      </a>
+      </Link>
       <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
         {navItems.map((item) => (
-          <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
+          <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
         ))}
-        <a className="nav-contact" href="#contact" onClick={() => setMenuOpen(false)}>
+        <Link className="nav-contact" href="/contact" onClick={() => setMenuOpen(false)}>
           Get in touch <ArrowUpRight size={14} strokeWidth={1.6} />
-        </a>
+        </Link>
       </nav>
       <button
         className="menu-toggle"
@@ -391,10 +384,10 @@ function Hero() {
               <strong>{active.title}</strong>
             </div>
           </div>
-          <a className="button button-dark hero-button" href="#delights">
+          <Link className="button button-dark hero-button" href="/our-delights">
             Explore our delights <ArrowRight size={16} strokeWidth={1.5} />
-          </a>
-          <a className="scroll-cue" href="#welcome"><span>SCROLL TO DISCOVER</span><ArrowDown size={13} strokeWidth={1.5} /></a>
+          </Link>
+          <Link className="scroll-cue" href="/our-story"><span>SCROLL TO DISCOVER</span><ArrowDown size={13} strokeWidth={1.5} /></Link>
         </div>
         <RotatingShowcase activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} heroRef={heroRef} />
         <div className="hero-stamp" aria-hidden="true"><span>SMALL BATCH</span><Sparkles size={19} strokeWidth={1.3} /><span>MADE WITH LOVE</span></div>
@@ -420,14 +413,14 @@ function Welcome() {
           <h2>A Little Taste of <em>Homemade</em> Happiness.</h2>
           <p className="body-copy">Discover freshly prepared treats, delicious flavours and memorable baking experiences. At Tee&apos;s Warm Delights, every creation is made with passion and love.</p>
           <p className="body-copy body-copy-small">From the first stir to the last little crumb, we believe the best things are made to be shared.</p>
-          <a className="text-link" href="#about">A little about us <ArrowUpRight size={15} strokeWidth={1.5} /></a>
+          <Link className="text-link" href="/our-story">A little about us <ArrowUpRight size={15} strokeWidth={1.5} /></Link>
         </Reveal>
       </div>
     </section>
   )
 }
 
-function Delights() {
+export function Delights() {
   return (
     <section className="delights section-pad" id="delights">
       <div className="page-width">
@@ -439,15 +432,15 @@ function Delights() {
           <p className="section-intro">A few of our much-loved homemade delights, ready to make an ordinary day feel a little more special.</p>
         </Reveal>
         <div className="treat-grid">
-          {treats.map((treat, index) => (
-            <Reveal className={`treat-item treat-item-${index + 1}`} key={treat.title}>
-              <a className="treat-card" href="#contact" aria-label={`Enquire about ${treat.title}`}>
+          {bakeryProducts.map((treat, index) => (
+            <Reveal className={`treat-item treat-item-${index + 1}`} key={treat.slug}>
+              <Link className="treat-card" href={`/delights/${treat.slug}`} aria-label={`Explore ${treat.title} with its animated 3D model`}>
                 <div className="treat-image">
-                  <Image src={treat.image} alt={treat.alt} fill unoptimized sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 22vw" style={{ objectPosition: treat.position, transform: `scale(${treat.scale})`, transformOrigin: treat.position }} />
+                  <Image src={treat.image} alt={treat.alt} fill unoptimized loading={index === 0 ? 'eager' : 'lazy'} sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 22vw" style={{ objectPosition: treat.position, transform: `scale(${treat.scale})`, transformOrigin: treat.position }} />
                   <span className="treat-arrow"><ArrowUpRight size={17} strokeWidth={1.5} /></span>
                 </div>
                 <div className="treat-details"><span className="treat-index">0{index + 1}</span><div><h3>{treat.title}</h3><p>{treat.note}</p></div></div>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -455,7 +448,7 @@ function Delights() {
           <div><span>BISCUIT TIN FAVOURITES</span><p>Jam tarts · milky shortbread · ginger biscuits · coconut oat crunchies · chocolate coconut creams · melting moments</p></div>
           <div><span>FROM THE OVEN</span><p>Muffins in different flavours · queen cakes · plain and flavoured scones · snowballs with cream</p></div>
         </div>
-        <div className="delight-footer"><span>GOOD THINGS TAKE A LITTLE LOVE.</span><a className="text-link" href="#menu">See menu &amp; prices <ArrowUpRight size={15} strokeWidth={1.5} /></a></div>
+        <div className="delight-footer"><span>GOOD THINGS TAKE A LITTLE LOVE.</span><Link className="text-link" href="/menu-prices">See menu &amp; prices <ArrowUpRight size={15} strokeWidth={1.5} /></Link></div>
       </div>
     </section>
   )
@@ -473,7 +466,7 @@ function PriceTable({ table }: { table: { caption: string; columns: string[]; ro
   )
 }
 
-function MenuPrices() {
+export function MenuPrices() {
   return (
     <section className="menu-prices section-pad" id="menu">
       <div className="page-width">
@@ -504,7 +497,7 @@ function MenuPrices() {
   )
 }
 
-function Classes() {
+export function Classes() {
   return (
     <section className="classes section-pad" id="classes">
       <div className="class-grid page-width">
@@ -528,7 +521,7 @@ function Classes() {
   )
 }
 
-function Recipes() {
+export function Recipes() {
   return (
     <section className="recipes section-pad" id="recipes">
       <div className="recipes-grid page-width">
@@ -561,7 +554,7 @@ function Recipes() {
   )
 }
 
-function About() {
+export function About() {
   return (
     <section className="about section-pad" id="about">
       <Reveal className="about-inner page-width">
@@ -576,7 +569,7 @@ function About() {
   )
 }
 
-function Contact() {
+export function Contact() {
   return (
     <section className="contact section-pad" id="contact">
       <div className="contact-inner page-width">
@@ -600,17 +593,58 @@ function Contact() {
   )
 }
 
+function HomeDestinations() {
+  const destinations = [...navItems, { label: 'Get in touch', href: '/contact' }]
+
+  return (
+    <section className="home-pathways section-pad" aria-labelledby="home-pathways-title">
+      <div className="page-width">
+        <div className="home-pathways-heading">
+          <p className="eyebrow"><span /> A LITTLE MORE TO EXPLORE</p>
+          <h2 id="home-pathways-title">Find your <em>something lovely.</em></h2>
+        </div>
+        <div className="home-path-grid">
+          {destinations.map((destination, index) => (
+            <Link className="home-path-card" href={destination.href} key={destination.href}>
+              <span className="home-path-index">0{index + 1}</span>
+              <span className="home-path-label">{destination.label}</span>
+              <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function BakeryPageFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="bakery-site bakery-route">
+      <Header />
+      {children}
+      <footer className="route-footer">
+        <div className="page-width route-footer-inner">
+          <div>
+            <Link className="route-footer-brand" href="/">TEE&apos;S WARM DELIGHTS</Link>
+            <p>Made with care in Springs, South Africa.</p>
+          </div>
+          <nav aria-label="Footer navigation">
+            {[...navItems, { label: 'Get in touch', href: '/contact' }].map((item) => (
+              <Link href={item.href} key={item.href}>{item.label}</Link>
+            ))}
+          </nav>
+        </div>
+      </footer>
+    </main>
+  )
+}
+
 export default function BakeryHomepage() {
   return (
     <main className="bakery-site">
       <Hero />
       <Welcome />
-      <Delights />
-      <MenuPrices />
-      <Classes />
-      <Recipes />
-      <About />
-      <Contact />
+      <HomeDestinations />
     </main>
   )
 }

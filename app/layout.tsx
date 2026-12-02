@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     title: "Tee's Warm Delights | Baked with Love",
     description: 'Homemade treats, baking experiences and recipes in Springs, South Africa.',
     type: 'website',
+    locale: 'en_ZA',
   },
 }
 
@@ -25,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body className="antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
