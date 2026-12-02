@@ -1,15 +1,17 @@
 'use client'
 
 import { Environment } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useLoader } from '@react-three/fiber'
 import Image from 'next/image'
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import {
   ACESFilmicToneMapping,
   BufferGeometry,
+  DoubleSide,
   Float32BufferAttribute,
   MathUtils,
   SRGBColorSpace,
+  TextureLoader,
   type Group,
 } from 'three'
 import type { ProductKind } from '@/lib/bakery-products'
@@ -40,35 +42,75 @@ function easeInOutCubic(value: number) {
   return value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2
 }
 
+type CookieStyle = 'jam' | 'chocolate' | 'oat' | 'shortbread'
+
 function Cookie({
   position,
   rotation = [0, 0, 0],
   scale = 1,
   color = '#d49a5a',
+  style = 'shortbread',
 }: {
   position: [number, number, number]
   rotation?: [number, number, number]
   scale?: number
   color?: string
+  style?: CookieStyle
 }) {
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <mesh castShadow receiveShadow>
-        <cylinderGeometry args={[0.52, 0.52, 0.16, 48, 1]} />
-        <meshStandardMaterial color={color} roughness={0.88} />
+        <cylinderGeometry args={[0.52, 0.49, 0.16, 48, 2]} />
+        <meshStandardMaterial color={color} roughness={0.9} />
       </mesh>
       <mesh position={[0, 0.085, 0]} castShadow>
-        <cylinderGeometry args={[0.44, 0.44, 0.025, 48]} />
-        <meshStandardMaterial color="#e8bc7d" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 0.104, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <torusKnotGeometry args={[0.17, 0.045, 72, 8, 2, 3]} />
-        <meshStandardMaterial color="#bd7840" roughness={0.82} />
+        <cylinderGeometry args={[0.45, 0.45, 0.025, 48]} />
+        <meshStandardMaterial color="#e8bc7d" roughness={0.94} />
       </mesh>
       <mesh position={[0, 0.098, 0]}>
-        <torusGeometry args={[0.37, 0.012, 8, 48]} />
-        <meshStandardMaterial color="#f1d39e" roughness={0.78} />
+        <torusGeometry args={[0.4, 0.025, 8, 48]} />
+        <meshStandardMaterial color="#f1d39e" roughness={0.86} />
       </mesh>
+      {style === 'jam' && (
+        <group position={[0, 0.105, 0]}>
+          <mesh>
+            <cylinderGeometry args={[0.2, 0.2, 0.018, 36]} />
+            <meshStandardMaterial color="#9f3e43" roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 0.013, 0]}>
+            <torusGeometry args={[0.23, 0.024, 8, 36]} />
+            <meshStandardMaterial color="#f1d39e" roughness={0.82} />
+          </mesh>
+        </group>
+      )}
+      {style === 'chocolate' && (
+        <mesh position={[0.17, 0.11, 0.03]} scale={[0.34, 0.045, 0.3]} castShadow>
+          <sphereGeometry args={[1, 24, 16]} />
+          <meshStandardMaterial color="#553124" roughness={0.38} />
+        </mesh>
+      )}
+      {style === 'oat' && (
+        <group>
+          {[
+            [-0.17, 0.11, 0.12], [0.08, 0.11, -0.2], [0.25, 0.11, 0.08], [-0.1, 0.11, -0.12],
+          ].map(([x, y, z], index) => (
+            <mesh key={index} position={[x, y, z]} rotation={[0, index * 0.7, 0]} scale={[0.07, 0.018, 0.025]}>
+              <sphereGeometry args={[1, 12, 8]} />
+              <meshStandardMaterial color="#f0d4a5" roughness={0.9} />
+            </mesh>
+          ))}
+        </group>
+      )}
+      {style === 'shortbread' && (
+        <group>
+          {[-0.13, 0, 0.13].map((x) => (
+            <mesh key={x} position={[x, 0.111, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.018, 0.018, 0.008, 10]} />
+              <meshStandardMaterial color="#ba7f4d" roughness={0.9} />
+            </mesh>
+          ))}
+        </group>
+      )}
     </group>
   )
 }
@@ -77,21 +119,50 @@ function Muffin({ position = [0, 0, 0] as [number, number, number] }) {
   return (
     <group position={position}>
       <mesh position={[0, -0.14, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.43, 0.32, 0.5, 24, 1]} />
-        <meshStandardMaterial color="#dfc1a3" roughness={0.86} />
+        <cylinderGeometry args={[0.41, 0.31, 0.48, 32, 2]} />
+        <meshStandardMaterial color="#ead9c2" roughness={0.94} />
+      </mesh>
+      <mesh position={[0, -0.37, 0]}>
+        <cylinderGeometry args={[0.31, 0.31, 0.025, 32]} />
+        <meshStandardMaterial color="#dfc8a8" roughness={0.94} />
       </mesh>
       <mesh position={[0, 0.12, 0]} scale={[1, 0.78, 1]} castShadow receiveShadow>
-        <sphereGeometry args={[0.45, 32, 24]} />
-        <meshStandardMaterial color="#b96e3b" roughness={0.92} />
+        <sphereGeometry args={[0.45, 40, 28]} />
+        <meshStandardMaterial color="#c9854d" roughness={0.92} />
       </mesh>
-      <mesh position={[0.13, 0.35, 0.13]} scale={[0.13, 0.07, 0.11]} castShadow>
-        <sphereGeometry args={[1, 16, 12]} />
-        <meshStandardMaterial color="#703f2f" roughness={0.78} />
+      <mesh position={[0, 0.42, 0]} scale={[0.2, 0.07, 0.16]} castShadow>
+        <sphereGeometry args={[1, 20, 12]} />
+        <meshStandardMaterial color="#dfaa70" roughness={0.94} />
       </mesh>
-      <mesh position={[-0.15, 0.34, -0.12]} scale={[0.1, 0.06, 0.09]} castShadow>
-        <sphereGeometry args={[1, 16, 12]} />
-        <meshStandardMaterial color="#74452f" roughness={0.78} />
-      </mesh>
+      {[
+        [0.13, 0.35, 0.13], [-0.15, 0.34, -0.12], [0.22, 0.27, -0.15], [-0.2, 0.25, 0.18],
+      ].map(([x, y, z], index) => (
+        <mesh key={index} position={[x, y, z]} scale={[0.085, 0.055, 0.075]} castShadow>
+          <sphereGeometry args={[1, 16, 12]} />
+          <meshStandardMaterial color={index % 2 ? '#74452f' : '#623526'} roughness={0.76} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function IcingRose() {
+  const petals = [
+    { position: [0, 0, 0], scale: [0.07, 0.045, 0.07] },
+    { position: [-0.075, 0.005, 0], scale: [0.07, 0.038, 0.055] },
+    { position: [0.07, 0.008, 0], scale: [0.07, 0.038, 0.055] },
+    { position: [0, 0.01, -0.075], scale: [0.055, 0.038, 0.07] },
+    { position: [0, 0.01, 0.075], scale: [0.055, 0.038, 0.07] },
+  ]
+
+  return (
+    <group>
+      {petals.map((petal, index) => (
+        <mesh key={index} position={petal.position as [number, number, number]} scale={petal.scale as [number, number, number]} castShadow>
+          <sphereGeometry args={[1, 18, 12]} />
+          <meshStandardMaterial color={index === 0 ? '#d87c87' : '#e89ca2'} roughness={0.64} />
+        </mesh>
+      ))}
     </group>
   )
 }
@@ -99,22 +170,33 @@ function Muffin({ position = [0, 0, 0] as [number, number, number] }) {
 function QueenCake({ position = [0, 0, 0] as [number, number, number] }) {
   return (
     <group position={position}>
-      <mesh position={[0, -0.13, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.42, 0.34, 0.52, 28, 1]} />
-        <meshStandardMaterial color="#e5c5a1" roughness={0.87} />
+      <mesh position={[0, -0.14, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.42, 0.34, 0.5, 36, 2]} />
+        <meshStandardMaterial color="#f1e3d0" roughness={0.96} />
       </mesh>
-      <mesh position={[0, 0.16, 0]} scale={[1, 0.74, 1]} castShadow receiveShadow>
-        <sphereGeometry args={[0.43, 32, 24]} />
-        <meshStandardMaterial color="#d49a61" roughness={0.9} />
+      <mesh position={[0, 0.13, 0]} scale={[1, 0.74, 1]} castShadow receiveShadow>
+        <sphereGeometry args={[0.43, 36, 24]} />
+        <meshStandardMaterial color="#d49a61" roughness={0.92} />
       </mesh>
-      <mesh position={[0, 0.47, 0]} castShadow>
-        <sphereGeometry args={[0.12, 20, 16]} />
-        <meshStandardMaterial color="#f5e6ce" roughness={0.58} />
+      <mesh position={[0, 0.39, 0]} scale={[0.83, 0.23, 0.83]} castShadow>
+        <sphereGeometry args={[0.4, 32, 20]} />
+        <meshStandardMaterial color="#fffaf1" roughness={0.42} />
       </mesh>
-      <mesh position={[0.08, 0.54, 0.025]} castShadow>
-        <sphereGeometry args={[0.055, 16, 12]} />
-        <meshStandardMaterial color="#b96455" roughness={0.55} />
+      <mesh position={[0, 0.45, 0]} castShadow>
+        <torusGeometry args={[0.3, 0.018, 10, 40]} />
+        <meshStandardMaterial color="#f1e1ce" roughness={0.58} />
       </mesh>
+      <group position={[0, 0.52, 0]}>
+        <IcingRose />
+        {[
+          [-0.21, 0.005, 0.08], [0.22, 0.006, 0.06], [0.13, 0.005, -0.2], [-0.14, 0.006, -0.18],
+        ].map(([x, y, z], index) => (
+          <mesh key={index} position={[x, y, z]}>
+            <sphereGeometry args={[0.025, 12, 8]} />
+            <meshStandardMaterial color={index % 2 ? '#d2ad75' : '#fff4dc'} metalness={0.1} roughness={0.3} />
+          </mesh>
+        ))}
+      </group>
     </group>
   )
 }
@@ -188,14 +270,47 @@ function Plate() {
   )
 }
 
+function ProductPhotoRelief({ image }: { image: string }) {
+  const source = useLoader(TextureLoader, image)
+  const texture = useMemo(() => {
+    const photoTexture = source.clone()
+    photoTexture.colorSpace = SRGBColorSpace
+    photoTexture.needsUpdate = true
+    return photoTexture
+  }, [source])
+
+  useEffect(() => () => texture.dispose(), [texture])
+
+  return (
+    <group position={[0, 0, -0.78]} rotation={[-0.035, 0.055, 0]}>
+      <mesh position={[0, 0, -0.05]} castShadow receiveShadow>
+        <boxGeometry args={[2.72, 1.84, 0.075]} />
+        <meshStandardMaterial color="#fffaf3" roughness={0.48} />
+      </mesh>
+      <mesh position={[0, 0, 0.01]} receiveShadow>
+        <planeGeometry args={[2.62, 1.74, 72, 48]} />
+        <meshStandardMaterial
+          map={texture}
+          displacementMap={texture}
+          displacementScale={0.14}
+          displacementBias={-0.055}
+          roughness={0.94}
+          side={DoubleSide}
+        />
+      </mesh>
+    </group>
+  )
+}
+
 function ProductModel({ kind }: { kind: ProductKind }) {
   if (kind === 'biscuits') {
     return (
       <group>
-        <Cookie position={[-0.43, -0.1, 0.05]} rotation={[0.18, 0.1, -0.12]} scale={0.82} color="#bf7744" />
-        <Cookie position={[0.38, -0.04, 0.05]} rotation={[-0.1, 0.25, 0.08]} scale={0.92} color="#d9a05e" />
-        <Cookie position={[0, 0.34, -0.2]} rotation={[0.12, -0.1, 0.18]} scale={0.76} color="#d49655" />
-        <Cookie position={[-0.3, 0.18, 0.56]} rotation={[0.2, 0.15, 0.13]} scale={0.63} color="#c98248" />
+        <Plate />
+        <Cookie position={[-0.43, -0.1, 0.05]} rotation={[0.18, 0.1, -0.12]} scale={0.82} color="#bf7744" style="jam" />
+        <Cookie position={[0.38, -0.04, 0.05]} rotation={[-0.1, 0.25, 0.08]} scale={0.92} color="#d9a05e" style="chocolate" />
+        <Cookie position={[0, 0.34, -0.2]} rotation={[0.12, -0.1, 0.18]} scale={0.76} color="#d49655" style="oat" />
+        <Cookie position={[-0.3, 0.18, 0.56]} rotation={[0.2, 0.15, 0.13]} scale={0.63} color="#c98248" style="shortbread" />
       </group>
     )
   }
@@ -203,6 +318,7 @@ function ProductModel({ kind }: { kind: ProductKind }) {
   if (kind === 'muffins') {
     return (
       <group>
+        <Plate />
         <Muffin position={[-0.44, -0.02, 0.12]} />
         <Muffin position={[0.4, 0.06, -0.06]} />
         <Muffin position={[0, 0.52, -0.34]} />
@@ -213,6 +329,7 @@ function ProductModel({ kind }: { kind: ProductKind }) {
   if (kind === 'queen-cakes') {
     return (
       <group>
+        <Plate />
         <QueenCake position={[-0.46, -0.05, 0.05]} />
         <QueenCake position={[0.42, 0.04, -0.06]} />
         <QueenCake position={[0, 0.53, -0.38]} />
@@ -223,6 +340,7 @@ function ProductModel({ kind }: { kind: ProductKind }) {
   if (kind === 'scones') {
     return (
       <group>
+        <Plate />
         <Scone position={[-0.38, 0.04, 0.03]} rotation={[0.08, 0.2, -0.16]} />
         <Scone position={[0.38, 0.12, -0.02]} rotation={[-0.12, -0.14, 0.18]} />
         <Scone position={[0, 0.38, -0.38]} rotation={[0.18, 0.3, -0.05]} scale={0.82} />
@@ -233,6 +351,7 @@ function ProductModel({ kind }: { kind: ProductKind }) {
   if (kind === 'snowballs') {
     return (
       <group>
+        <Plate />
         <Snowball position={[-0.43, 0, 0.02]} scale={0.92} />
         <Snowball position={[0.4, 0.03, -0.08]} scale={1.04} />
         <Snowball position={[0, 0.48, -0.34]} scale={0.84} />
@@ -243,15 +362,15 @@ function ProductModel({ kind }: { kind: ProductKind }) {
   return (
     <group>
       <Plate />
-      <Cookie position={[-0.48, 0.02, 0.08]} scale={0.66} color="#bf7744" />
-      <Cookie position={[0.38, 0.08, -0.08]} scale={0.7} color="#d9a05e" />
+      <Cookie position={[-0.48, 0.02, 0.08]} scale={0.66} color="#bf7744" style="jam" />
+      <Cookie position={[0.38, 0.08, -0.08]} scale={0.7} color="#d9a05e" style="chocolate" />
       <Snowball position={[0.03, 0.24, 0.43]} scale={0.65} />
       <Muffin position={[0.1, -0.02, -0.42]} />
     </group>
   )
 }
 
-function AnimatedProduct({ kind, storyRef }: Pick<ProductSceneProps, 'kind' | 'storyRef'>) {
+function AnimatedProduct({ kind, image, storyRef }: ProductSceneProps) {
   const groupRef = useRef<Group>(null)
   const reducedMotion = useRef(false)
   const startTime = useRef<number | null>(null)
@@ -309,6 +428,7 @@ function AnimatedProduct({ kind, storyRef }: Pick<ProductSceneProps, 'kind' | 's
 
   return (
     <group ref={groupRef}>
+      <ProductPhotoRelief image={image} />
       <ProductModel kind={kind} />
     </group>
   )
@@ -414,7 +534,7 @@ export default function ProductScene({ kind, image, storyRef }: ProductSceneProp
           <directionalLight castShadow position={[2, 3, 4]} intensity={2.1} color="#fff8ef" />
           <directionalLight position={[-3, 1.5, -2]} intensity={1.2} color="#f6d6c9" />
           <Environment preset="studio" />
-          <AnimatedProduct kind={kind} storyRef={storyRef} />
+          <AnimatedProduct kind={kind} image={image} storyRef={storyRef} />
         </Canvas>
       </div>
     </SceneErrorBoundary>
