@@ -142,8 +142,6 @@ const navItems = [
   { label: 'Our delights', href: '/our-delights' },
   { label: 'Catalogue', href: '/catalogue' },
   { label: 'Menu & prices', href: '/menu-prices' },
-  { label: 'Baking classes', href: '/baking-classes' },
-  { label: 'Recipe eBooks', href: '/recipe-ebooks' },
   { label: 'Our story', href: '/our-story' },
 ]
 
@@ -502,62 +500,6 @@ export function MenuPrices() {
   )
 }
 
-export function Classes() {
-  return (
-    <section className="classes section-pad" id="classes">
-      <div className="class-grid page-width">
-        <Reveal className="class-copy">
-          <p className="eyebrow eyebrow-light"><span /> COME BAKE WITH US</p>
-          <p className="class-index">02 / BAKING EXPERIENCES</p>
-          <h2>Turn Your Love for Baking Into <em>Something Special.</em></h2>
-          <p className="class-description">Get hands-on in the kitchen, learn new recipes and techniques, and enjoy the lovely feeling of taking home something you made yourself.</p>
-          <a className="button button-cream" href={`${whatsappUrl}?text=${encodeURIComponent('Hello Tee\'s Warm Delights, I\'d love to enquire about baking classes.')}`} target="_blank" rel="noreferrer">
-            Enquire about classes <ArrowUpRight size={16} strokeWidth={1.5} />
-          </a>
-          <p className="class-footnote">Get in touch for current class details and arrangements.</p>
-        </Reveal>
-        <Reveal className="class-image-wrap">
-          <div className="class-image"><Image src={brandImages.classPoster} alt="Baked goods and biscuit tray featured in Tee's baking class poster" fill unoptimized sizes="(max-width: 760px) 90vw, 43vw" style={{ objectPosition: '22% 46%', transform: 'scale(1.12)' }} /></div>
-          <div className="class-image-caption"><span>LEARN SOMETHING LOVELY</span><span>SPRINGS, SOUTH AFRICA</span></div>
-          <div className="class-roundel" aria-hidden="true"><span>ROLL · MIX · BAKE</span><Sparkles size={18} strokeWidth={1.3} /><span>TAKE HOME JOY</span></div>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
-
-export function Recipes() {
-  return (
-    <section className="recipes section-pad" id="recipes">
-      <div className="recipes-grid page-width">
-        <Reveal className="recipe-copy">
-          <p className="eyebrow"><span /> FROM OUR KITCHEN TO YOURS</p>
-          <h2>Your Baking Journey <em>Starts Here.</em></h2>
-          <p className="body-copy">Explore a collection of baking recipes, discover new flavours and bring the joy of homemade baking into your own kitchen.</p>
-          <a className="button button-dark" href={`${whatsappUrl}?text=${encodeURIComponent('Hello Tee\'s Warm Delights, I\'d love to explore your baking recipe eBooks.')}`} target="_blank" rel="noreferrer">
-            Explore recipe collections <ArrowUpRight size={16} strokeWidth={1.5} />
-          </a>
-          <span className="recipe-footnote">A little inspiration, whenever you need it.</span>
-        </Reveal>
-        <Reveal className="recipe-art-wrap">
-          <div className="recipe-art-halo" />
-          <div className="recipe-art-photo"><Image src={brandImages.ebookOffer} alt="Tee's Warm Delights recipe eBook collection and baking inspiration" fill unoptimized sizes="(max-width: 760px) 82vw, 42vw" style={{ objectPosition: '63% 45%', transform: 'scale(1.18)' }} /></div>
-          <div className="recipe-book" aria-label="A recipe collection from Tee's Warm Delights">
-            <div className="book-edge" />
-            <div className="book-cover">
-              <span className="book-brand">TEE&apos;S WARM DELIGHTS</span>
-              <Sparkles className="book-flower" size={28} strokeWidth={1.1} aria-hidden="true" />
-              <span className="book-title">The joy of<br /><em>homemade</em></span>
-              <span className="book-subtitle">RECIPES FROM OUR KITCHEN</span>
-              <span className="book-rule" />
-            </div>
-          </div>
-          <span className="recipe-side-note">KEEP A LITTLE JOY ON YOUR SHELF</span>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
 
 export function About() {
   return (
@@ -644,12 +586,128 @@ export function BakeryPageFrame({ children }: { children: React.ReactNode }) {
   )
 }
 
+const bakingClassesMessage = "Hello Tee's Warm Delights! I am interested in joining your baking classes. Please let me know how I can join and get more information."
+const bakingClassesWhatsAppUrl = `${whatsappUrl}?text=${encodeURIComponent(bakingClassesMessage)}`
+
+function BakingClassesInvite() {
+  const [isVisible, setIsVisible] = useState(false)
+  const [isClosing, setIsClosing] = useState(false)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem('tee-baking-classes-invite-seen')) return
+    } catch {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      try {
+        window.sessionStorage.setItem('tee-baking-classes-invite-seen', 'true')
+      } catch {
+        return
+      }
+      setIsVisible(true)
+    }, 5000)
+
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (!isVisible) return
+
+    const previousFocus = document.activeElement as HTMLElement | null
+    closeButtonRef.current?.focus()
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeButtonRef.current?.click()
+        return
+      }
+
+      if (event.key !== 'Tab') return
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      previousFocus?.focus()
+    }
+  }, [isVisible])
+
+  function closeInvite() {
+    if (isClosing) return
+    setIsClosing(true)
+    window.setTimeout(() => setIsVisible(false), 220)
+  }
+
+  if (!isVisible) return null
+
+  return (
+    <div
+      className={`baking-invite-overlay${isClosing ? ' is-closing' : ''}`}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) closeInvite()
+      }}
+    >
+      <section
+        ref={dialogRef}
+        className="baking-invite-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="baking-invite-title"
+        aria-describedby="baking-invite-description"
+      >
+        <button
+          ref={closeButtonRef}
+          className="baking-invite-close"
+          type="button"
+          aria-label="Close baking classes invitation"
+          onClick={closeInvite}
+        >
+          <X size={18} strokeWidth={1.6} />
+        </button>
+        <div className="baking-invite-image">
+          <Image src="/images/baking-studio.webp" alt="Freshly baked treats ready to share" fill sizes="(max-width: 600px) 100vw, 260px" />
+          <span className="baking-invite-image-note"><Sparkles size={14} strokeWidth={1.4} /> LEARN · BAKE · CREATE</span>
+        </div>
+        <div className="baking-invite-copy">
+          <p className="eyebrow"><span /> A LITTLE SOMETHING LOVELY</p>
+          <h2 id="baking-invite-title">Want to join <em>Baking Classes?</em></h2>
+          <p id="baking-invite-description">Ready to learn, bake and create something delicious? Join Tee&apos;s Warm Delights for a fun baking experience. Contact us on WhatsApp to find out how to join!</p>
+          <div className="baking-invite-actions">
+            <a className="button baking-invite-join" href={bakingClassesWhatsAppUrl} target="_blank" rel="noreferrer">
+              JOIN NOW <ArrowUpRight size={16} strokeWidth={1.6} />
+            </a>
+            <button className="button baking-invite-later" type="button" onClick={closeInvite}>ANOTHER TIME</button>
+          </div>
+          <span className="baking-invite-number">067 810 6965 · SPRINGS, SOUTH AFRICA</span>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export default function BakeryHomepage() {
   return (
     <main className="bakery-site">
       <Hero />
       <Welcome />
       <HomeDestinations />
+      <BakingClassesInvite />
     </main>
   )
 }

@@ -5,7 +5,7 @@ import './globals.css'
 export const metadata: Metadata = {
   title: "Tee's Warm Delights | Baked with Love in Springs",
   description:
-    "Homemade biscuits, muffins, scones, baking classes and recipe eBooks from Tee's Warm Delights in Selcourt Estate, Springs, South Africa.",
+    "Homemade biscuits, muffins and scones from Tee's Warm Delights in Selcourt Estate, Springs, South Africa.",
   generator: 'v0.app',
   openGraph: {
     title: "Tee's Warm Delights | Baked with Love",
