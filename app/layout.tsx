@@ -5,7 +5,7 @@ import './globals.css'
 export const metadata: Metadata = {
   title: "Tee's Warm Delights | Baked with Love in Springs",
   description:
-    "Homemade biscuits, muffins, scones, baking classes and recipe eBooks from Tee's Warm Delights in Selcourt Estate, Springs, South Africa.",
+    "Homemade biscuits, muffins and scones from Tee's Warm Delights in Selcourt Estate, Springs, South Africa.",
   generator: 'v0.app',
   openGraph: {
     title: "Tee's Warm Delights | Baked with Love",
@@ -26,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
-      <body className="antialiased">
+    <html lang="en" className="bg-background" data-scroll-behavior="smooth">
+      <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

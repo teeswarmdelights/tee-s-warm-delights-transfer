@@ -504,3 +504,131 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .product-copy { opacity: 1; transform: none; }
 }
+
+.catalogue-page, .catalogue-detail-page { background: var(--paper); color: var(--ink); }
+.catalogue-width { width: min(1180px, calc(100% - 88px)); margin-inline: auto; }
+.catalogue-intro { padding: 66px 0 34px; border-bottom: 1px solid var(--line); }
+.catalogue-eyebrow { margin: 0 0 14px; color: var(--gold); font-size: 9px; font-weight: 600; letter-spacing: .19em; line-height: 1.5; }
+.catalogue-intro h1, .catalogue-section-heading h2, .catalogue-detail-copy h1 { margin: 0; color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+.catalogue-intro h1 { max-width: 760px; font-size: clamp(46px, 6vw, 76px); }
+.catalogue-intro h1 em { color: var(--rose); font-weight: 400; }
+.catalogue-lede { max-width: 570px; margin: 20px 0 0; color: var(--muted-foreground); font-size: 12px; line-height: 1.8; }
+.catalogue-intro-links { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 25px; color: var(--muted-foreground); font-size: 10px; }
+.catalogue-home-link, .catalogue-detail-nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 10px; font-weight: 500; }
+.catalogue-home-link svg, .catalogue-detail-nav svg { width: 15px; height: 15px; color: var(--gold); }
+.catalogue-jump { display: flex; flex-wrap: wrap; gap: 11px; padding: 23px 0 5px; }
+.catalogue-jump a { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); background: var(--cream); color: var(--ink); font-size: 10px; transition: border-color .2s ease, background-color .2s ease; }
+.catalogue-jump a:hover { border-color: var(--gold); background: var(--blush); }
+.catalogue-jump svg { width: 14px; height: 14px; color: var(--gold); }
+.catalogue-section { padding-top: 65px; scroll-margin-top: 22px; }
+.catalogue-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 35px; margin-bottom: 25px; }
+.catalogue-section-heading .catalogue-eyebrow { margin-bottom: 9px; }
+.catalogue-section-heading h2 { font-size: clamp(34px, 4vw, 48px); }
+.catalogue-section-heading > p { max-width: 320px; margin: 0 0 3px; color: var(--muted-foreground); font-size: 11px; line-height: 1.7; }
+.catalogue-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.catalogue-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--line); background: var(--cream); }
+.catalogue-card-digital { background: var(--secondary); }
+.catalogue-card-image, .catalogue-detail-image { position: relative; display: block; overflow: hidden; aspect-ratio: 1.32; background: var(--blush); }
+.catalogue-card-image img, .catalogue-detail-image img { object-fit: cover; transition: transform .5s ease; }
+.catalogue-card-image:hover img { transform: scale(1.035); }
+.catalogue-image-note { position: absolute; right: 10px; bottom: 10px; padding: 6px 8px; background: var(--paper); color: var(--ink); font-size: 8px; letter-spacing: .06em; }
+.catalogue-format-tag { position: absolute; top: 11px; left: 11px; padding: 7px 9px; background: var(--primary); color: var(--primary-foreground); font-size: 8px; font-weight: 600; letter-spacing: .12em; }
+.catalogue-card-content { display: flex; flex: 1; flex-direction: column; padding: 17px; }
+.catalogue-product-heading h3 { margin: 0; color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.12; text-wrap: pretty; }
+.catalogue-confirmation { width: fit-content; margin: 9px 0 0; color: var(--rose); font-size: 9px; line-height: 1.45; }
+.catalogue-product-meta { margin: 9px 0 0; color: var(--muted-foreground); font-size: 10px; line-height: 1.5; }
+.catalogue-price { margin: 15px 0 16px; color: var(--ink); font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+.catalogue-card-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: auto; }
+.catalogue-details-action, .catalogue-order-action, .catalogue-detail-order { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 39px; padding: 8px 10px; text-align: center; font-size: 9px; font-weight: 600; letter-spacing: .045em; text-transform: uppercase; }
+.catalogue-details-action { border: 1px solid var(--line); color: var(--ink); }
+.catalogue-order-action, .catalogue-detail-order { background: var(--ink); color: var(--paper); transition: background-color .2s ease, transform .2s ease; }
+.catalogue-order-action:hover, .catalogue-detail-order:hover { background: var(--primary); opacity: .92; transform: translateY(-1px); }
+.catalogue-order-action svg, .catalogue-detail-order svg { width: 14px; height: 14px; }
+.catalogue-photo-note { max-width: 700px; margin: 35px 0 75px; padding-top: 15px; border-top: 1px solid var(--line); color: var(--muted-foreground); font-size: 10px; line-height: 1.7; }
+.catalogue-detail-page { min-height: 65vh; padding: 34px 0 90px; }
+.catalogue-detail-nav { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 22px; }
+.catalogue-detail { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: clamp(35px, 7vw, 90px); padding: 26px 0 40px; }
+.catalogue-detail-image { aspect-ratio: 1.1; }
+.catalogue-detail-copy { max-width: 470px; }
+.catalogue-detail-copy .catalogue-eyebrow { margin-bottom: 15px; }
+.catalogue-detail-copy h1 { font-size: clamp(42px, 5vw, 64px); text-wrap: pretty; }
+.catalogue-detail-meta { margin: 15px 0 0; color: var(--muted-foreground); font-size: 11px; line-height: 1.6; }
+.catalogue-detail-price { margin: 25px 0 0; color: var(--ink); font-size: 23px; font-weight: 600; }
+.catalogue-detail-note { max-width: 400px; margin: 17px 0 24px; color: var(--muted-foreground); font-size: 11px; line-height: 1.8; }
+.catalogue-detail-order { min-height: 48px; padding-inline: 18px; }
+.catalogue-detail-back { display: block; width: fit-content; margin-top: 18px; padding-bottom: 4px; border-bottom: 1px solid var(--gold); color: var(--ink); font-size: 10px; }
+.catalogue-page a:focus-visible, .catalogue-detail-page a:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .catalogue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalogue-detail { gap: 32px; }
+}
+@media (max-width: 760px) {
+  .catalogue-width { width: min(100% - 36px, 620px); }
+  .catalogue-intro { padding-top: 47px; }
+  .catalogue-intro-links { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .catalogue-section { padding-top: 48px; }
+  .catalogue-section-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .catalogue-section-heading > p { max-width: 460px; }
+  .catalogue-detail-page { padding-top: 22px; }
+  .catalogue-detail { grid-template-columns: 1fr; gap: 28px; padding-top: 10px; }
+  .catalogue-detail-image { aspect-ratio: 1.28; }
+}
+@media (max-width: 359px) {
+  .catalogue-width { width: min(100% - 28px, 360px); }
+  .catalogue-grid { grid-template-columns: 1fr; gap: 15px; }
+  .catalogue-card-image { aspect-ratio: 1.5; }
+  .catalogue-card-content { padding: 15px; }
+  .catalogue-intro h1 { font-size: 43px; }
+  .catalogue-jump { align-items: stretch; flex-direction: column; }
+  .catalogue-jump a { justify-content: space-between; }
+}
+
+.baking-invite-overlay { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 24px; background: rgba(32, 44, 70, .58); animation: baking-invite-fade-in .26s ease both; }
+.baking-invite-dialog { position: relative; display: grid; grid-template-columns: minmax(190px, .82fr) 1.18fr; width: min(100%, 720px); max-height: min(88svh, 640px); overflow: auto; border: 1px solid rgba(179, 152, 104, .42); border-radius: 22px; background: var(--paper); box-shadow: 0 28px 80px rgba(23, 30, 47, .28); animation: baking-invite-scale-in .32s cubic-bezier(.2, .75, .25, 1) both; }
+.baking-invite-overlay.is-closing { animation: baking-invite-fade-out .22s ease both; }
+.baking-invite-overlay.is-closing .baking-invite-dialog { animation: baking-invite-scale-out .22s ease both; }
+.baking-invite-image { position: relative; min-height: 390px; overflow: hidden; background: var(--blush); }
+.baking-invite-image img { object-fit: cover; object-position: 48% 52%; }
+.baking-invite-image::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(32, 44, 70, .52), transparent 38%); content: ''; pointer-events: none; }
+.baking-invite-image-note { position: absolute; z-index: 1; right: 17px; bottom: 18px; left: 17px; display: flex; align-items: center; gap: 8px; color: var(--paper); font-size: 8px; font-weight: 600; letter-spacing: .17em; }
+.baking-invite-image-note svg { color: #e2c999; }
+.baking-invite-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(28px, 5vw, 52px); }
+.baking-invite-copy .eyebrow { margin-bottom: 18px; font-size: 8px; }
+.baking-invite-copy h2 { max-width: 370px; margin: 0; color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(38px, 5vw, 54px); font-weight: 500; letter-spacing: -.04em; line-height: 1; text-wrap: balance; }
+.baking-invite-copy h2 em { color: var(--rose); font-weight: 400; }
+.baking-invite-copy > p:not(.eyebrow) { max-width: 380px; margin: 18px 0 0; color: #625f61; font-size: 12px; line-height: 1.8; }
+.baking-invite-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.baking-invite-actions .button { min-height: 48px; padding-inline: 17px; cursor: pointer; font-size: 9px; letter-spacing: .1em; }
+.baking-invite-join { gap: 12px; background: var(--ink); color: var(--paper); }
+.baking-invite-join:hover { background: #35415a; }
+.baking-invite-later { border-color: rgba(32, 44, 70, .2); background: transparent; color: var(--ink); }
+.baking-invite-later:hover { border-color: var(--gold); background: var(--blush); }
+.baking-invite-number { margin-top: 18px; color: #81796f; font-size: 8px; letter-spacing: .13em; }
+.baking-invite-close { position: absolute; z-index: 2; top: 13px; right: 13px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(32, 44, 70, .16); border-radius: 50%; background: rgba(255, 253, 249, .94); color: var(--ink); cursor: pointer; transition: background-color .2s ease, transform .2s ease; }
+.baking-invite-close:hover { background: var(--blush); transform: rotate(6deg); }
+.baking-invite-close:focus-visible, .baking-invite-actions a:focus-visible, .baking-invite-actions button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@keyframes baking-invite-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes baking-invite-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes baking-invite-scale-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes baking-invite-scale-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.97); } }
+@media (max-width: 600px) {
+  .baking-invite-overlay { padding: 18px; }
+  .baking-invite-dialog { display: flex; width: min(100%, 430px); max-height: 88svh; flex-direction: column; }
+  .baking-invite-image { min-height: 128px; max-height: 150px; flex: none; }
+  .baking-invite-image img { object-position: 50% 48%; }
+  .baking-invite-copy { padding: 24px 24px 25px; }
+  .baking-invite-copy .eyebrow { margin-bottom: 12px; }
+  .baking-invite-copy h2 { max-width: 330px; font-size: clamp(34px, 9vw, 43px); }
+  .baking-invite-copy > p:not(.eyebrow) { margin-top: 12px; font-size: 12px; }
+  .baking-invite-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 19px; }
+  .baking-invite-actions .button { width: 100%; }
+  .baking-invite-number { margin-top: 13px; font-size: 7px; }
+  .baking-invite-close { top: 10px; right: 10px; }
+}
+@media (max-width: 360px) {
+  .baking-invite-overlay { padding: 12px; }
+  .baking-invite-copy { padding: 20px 18px; }
+  .baking-invite-copy h2 { font-size: 33px; }
+  .baking-invite-copy > p:not(.eyebrow) { font-size: 11px; }
+}
