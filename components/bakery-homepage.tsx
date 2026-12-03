@@ -140,6 +140,7 @@ const assortedSconePrices = {
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Our delights', href: '/our-delights' },
+  { label: 'Catalogue', href: '/catalogue' },
   { label: 'Menu & prices', href: '/menu-prices' },
   { label: 'Baking classes', href: '/baking-classes' },
   { label: 'Recipe eBooks', href: '/recipe-ebooks' },
