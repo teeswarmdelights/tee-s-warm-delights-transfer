@@ -338,7 +338,7 @@ button { font: inherit; }
 .wordmark-logo { width: 92px; height: 64px; }
 .hero h1 { width: min(100%, 200px); }
 .hero-brand-image { height: 150px; }
-.hero::after { display: block; background-position: 30% 6%; background-size: auto 74%; opacity: .1; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 23%, #000 73%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 23%, #000 73%, transparent 100%); }
+.hero::after { display: none; }
   .header-actions { gap: 4px; }
   .mobile-whatsapp-link { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(16,43,28,.15); border-radius: 50%; background: #25d366; }
   .mobile-whatsapp-link img { width: 18px; height: 18px; }
