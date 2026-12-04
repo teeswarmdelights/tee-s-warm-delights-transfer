@@ -140,6 +140,16 @@ const assortedSconePrices = {
   rows: [['6L Box', 'R550'], ['10L Bucket', 'R850'], ['20L Bucket', 'R1,600']],
 }
 
+const treatBoxPrices = {
+  caption: 'Treat boxes',
+  columns: ['Box', 'Includes', 'Price'],
+  rows: [
+    ['Box 1 · 6L', 'Plain scones · muffins · melting moments', 'R550'],
+    ['Box 2 · 6L', 'Jam tarts · plain scones · snowballs', 'R580'],
+    ['Box 3 · 10L', 'Plain scones · muffins · jam tarts · snowballs', 'R850'],
+  ],
+}
+
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Our delights', href: '/our-delights' },
@@ -472,13 +482,18 @@ function PriceTable({ table }: { table: { caption: string; columns: string[]; ro
 
   return (
     <div className="menu-table-scroll" tabIndex={0} aria-label={`Scrollable ${table.caption} price table`}>
-      <table className="menu-table">
+      <table className={`menu-table${table.caption === 'Treat boxes' ? ' menu-table-treat-boxes' : ''}`}>
         <caption>{table.caption}</caption>
         <thead><tr>{table.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
         <tbody>{table.rows.map((row) => {
           const label = row[0].toLowerCase()
           const rowImage = label.includes('scone') ? productImageByCategory.scones : label.includes('snowball') ? productImageByCategory.snowballs : label.includes('ginger') ? productImageByCategory.ginger : label.includes('choc') ? productImageByCategory.chocolate : label.includes('shortbread') ? productImageByCategory.shortbread : label.includes('oat') ? productImageByCategory.oats : image
-          return <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={`${row[0]}-${index}`}><span className="price-product-name"><Image src={rowImage} alt="" width={36} height={36} unoptimized />{cell}</span></th> : <td key={`${row[0]}-${index}`}><span>{cell}</span>{cell !== '—' && <button className="price-add-button" type="button" aria-label={`Add ${row[0]} (${table.columns[index]}) to cart`} onClick={() => addItem({ id: `menu-${table.caption}-${row[0]}-${table.columns[index]}`, name: `${row[0]} · ${table.columns[index]}`, price: parseRand(cell), image: rowImage, imageAlt: `A photograph from Tee’s Warm Delights bakery collection` })}>Add to cart</button>}</td>)}</tr>
+          return <tr key={row[0]}>{row.map((cell, index) => {
+            if (index === 0) return <th scope="row" key={`${row[0]}-${index}`}><span className="price-product-name"><Image src={rowImage} alt="" width={36} height={36} unoptimized />{cell}</span></th>
+            const isPrice = cell.trim().startsWith('R')
+            const itemName = table.columns[index].toLowerCase() === 'price' ? `${row[0]} · ${table.caption}` : `${row[0]} · ${table.columns[index]}`
+            return <td key={`${row[0]}-${index}`}><span>{cell}</span>{isPrice && <button className="price-add-button" type="button" aria-label={`Add ${itemName} to cart`} onClick={() => addItem({ id: `menu-${table.caption}-${row[0]}-${table.columns[index]}`, name: itemName, price: parseRand(cell), image: rowImage, imageAlt: `A photograph from Tee’s Warm Delights bakery collection` })}>Add to cart</button>}</td>
+          })}</tr>
         })}</tbody>
       </table>
     </div>
@@ -491,7 +506,7 @@ export function MenuPrices() {
       <div className="page-width">
         <Reveal className="section-heading menu-heading">
           <div><p className="eyebrow"><span /> FROM TEE&apos;S KITCHEN</p><h2>Good things, <em>made to share.</em></h2></div>
-          <p className="section-intro">Browse the bakery&apos;s 2026 product list, transcribed from the supplied price sheets. Packaging is included; collection or delivery is arranged separately.</p>
+          <p className="section-intro">Browse the bakery&apos;s 2026 prices for biscuits, muffins, queen cakes, scones and sharing treat boxes. Listed packaging is included; collection or delivery is arranged separately.</p>
         </Reveal>
         <div className="menu-accordion">
           <details className="menu-group" open>
@@ -508,7 +523,20 @@ export function MenuPrices() {
             <PriceTable table={sconePrices} />
             <PriceTable table={assortedSconePrices} />
           </details>
+          <details className="menu-group">
+            <summary><span className="menu-group-number">04</span><span>Treat boxes</span><span className="menu-summary-note">3 ready-to-share boxes</span></summary>
+            <PriceTable table={treatBoxPrices} />
+          </details>
         </div>
+        <section className="ordering-information" aria-labelledby="ordering-information-title">
+          <h3 id="ordering-information-title">Ordering information</h3>
+          <ul>
+            <li>Prices apply to the sizes shown on the 2026 price list.</li>
+            <li>Prices include the baked goods and listed packaging.</li>
+            <li>Collection or delivery is arranged separately.</li>
+            <li>Please place larger orders in advance; products are made to order for freshness.</li>
+          </ul>
+        </section>
         <p className="menu-disclaimer">Prices are shown as listed on the supplied 2026 sheets. Please confirm current prices and availability when ordering.</p>
         <a className="button button-dark menu-order" href={`${whatsappUrl}?text=${encodeURIComponent('Hello Tee\'s Warm Delights, I\'d like to ask about your menu and prices.')}`} target="_blank" rel="noreferrer">Ask about an order <ArrowUpRight size={16} strokeWidth={1.5} /></a>
       </div>

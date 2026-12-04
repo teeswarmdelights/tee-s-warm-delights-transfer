@@ -111,13 +111,13 @@ export const catalogueCategories: CatalogueCategory[] = [
         quantity: '3L box',
       },
       {
-        slug: '5l-vanilla-custard-scones',
+        slug: '6l-vanilla-custard-scones',
         category: 'scones-baked-goods',
-        name: '5L Vanilla Custard Scones',
+        name: '6L Vanilla Custard Scones',
         price: 'R460',
         image: sconesImage,
-        imageAlt: 'Freshly baked scones from Tee’s Warm Delights',
-        quantity: '5L',
+        imageAlt: 'Golden vanilla custard scones from Tee’s Warm Delights',
+        quantity: '6L box',
       },
       {
         slug: 'vanilla-custard-scones-3l',
