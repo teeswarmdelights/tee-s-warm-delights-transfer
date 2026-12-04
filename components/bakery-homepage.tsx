@@ -4,9 +4,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { bakeryProducts } from '@/lib/bakery-products'
-import { CartLink } from '@/components/global-actions'
+import { CartLink, MobileWhatsAppLink } from '@/components/global-actions'
 import { useCart, parseRand } from '@/components/cart-provider'
-import { productImageByCategory, teePortrait } from '@/lib/product-gallery'
+import { galleryPhotos, productImageByCategory, teePortrait, teePortraitCloseup } from '@/lib/product-gallery'
 import {
   ArrowDown,
   ArrowRight,
@@ -36,46 +36,46 @@ const showcases = [
   {
     title: 'Assorted biscuits',
     eyebrow: 'A LITTLE SOMETHING SWEET',
-    image: '/images/biscuits.webp',
+    image: productImageByCategory.biscuits,
     imagePosition: '50% 53%',
     imageScale: 1.08,
-    alt: 'A circle crop of assorted homemade biscuits',
+    alt: galleryPhotos[17].alt,
     color: '#f5e6e2',
   },
   {
-    title: 'Muffins & queen cakes',
+    title: 'Berry scones',
     eyebrow: 'FRESH FROM THE OVEN',
-    image: '/images/muffins.webp',
-    imagePosition: '61% 55%',
+    image: galleryPhotos[15].src,
+    imagePosition: '50% 55%',
     imageScale: 1.08,
-    alt: 'A circle crop of freshly baked muffins and queen cakes',
+    alt: galleryPhotos[15].alt,
     color: '#f8f1e8',
   },
   {
-    title: 'Freshly baked scones',
-    eyebrow: 'A MOMENT TO SLOW DOWN',
-    image: '/images/scones.webp',
-    imagePosition: '51% 54%',
+    title: 'Colourful cookies',
+    eyebrow: 'A LITTLE JOY IN EVERY BITE',
+    image: productImageByCategory.cookies,
+    imagePosition: '50% 54%',
     imageScale: 1.08,
-    alt: 'A circle crop of freshly baked scones',
+    alt: galleryPhotos[19].alt,
     color: '#f0e3df',
   },
   {
-    title: 'Baking experiences',
-    eyebrow: 'LEARN, MAKE, TAKE HOME',
-    image: '/images/baking-studio.webp',
+    title: 'Chocolate biscuits',
+    eyebrow: 'COCOA AND CRUMB',
+    image: productImageByCategory.chocolate,
     imagePosition: '43% 55%',
     imageScale: 1.08,
-    alt: 'A circle crop of a hands-on baking experience',
+    alt: galleryPhotos[20].alt,
     color: '#f6eee3',
   },
   {
-    title: 'Baking recipe eBooks',
-    eyebrow: 'A LITTLE INSPIRATION',
-    image: '/images/recipe-collection.webp',
+    title: 'Hot cross buns',
+    eyebrow: 'BAKED FOR SHARING',
+    image: productImageByCategory.hotCrossBuns,
     imagePosition: '50% 54%',
     imageScale: 1.08,
-    alt: 'A circle crop of a baking recipe collection',
+    alt: galleryPhotos[29].alt,
     color: '#f4e7e8',
   },
 ]
@@ -185,20 +185,23 @@ export function Header() {
         {navItems.map((item) => (
           <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
         ))}
-        <CartLink />
         <Link className="nav-contact" href="/contact" onClick={() => setMenuOpen(false)}>
           Get in touch <ArrowUpRight size={14} strokeWidth={1.6} />
         </Link>
       </nav>
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        {menuOpen ? <X size={21} /> : <Menu size={21} />}
-      </button>
+      <div className="header-actions">
+        <MobileWhatsAppLink />
+        <CartLink />
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+      </div>
     </header>
   )
 }
@@ -464,7 +467,8 @@ export function Delights() {
 
 function PriceTable({ table }: { table: { caption: string; columns: string[]; rows: string[][] } }) {
   const { addItem } = useCart()
-  const image = table.caption.toLowerCase().includes('scone') ? productImageByCategory.scones : productImageByCategory.biscuits
+  const caption = table.caption.toLowerCase()
+  const image = ['scone', 'muffin', 'queen cake'].some((term) => caption.includes(term)) ? productImageByCategory.scones : productImageByCategory.biscuits
 
   return (
     <div className="menu-table-scroll" tabIndex={0} aria-label={`Scrollable ${table.caption} price table`}>
@@ -473,7 +477,7 @@ function PriceTable({ table }: { table: { caption: string; columns: string[]; ro
         <thead><tr>{table.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
         <tbody>{table.rows.map((row) => {
           const label = row[0].toLowerCase()
-          const rowImage = label.includes('scone') ? productImageByCategory.scones : label.includes('choc') ? productImageByCategory.chocolate : label.includes('shortbread') ? productImageByCategory.shortbread : label.includes('oat') ? productImageByCategory.oats : image
+          const rowImage = label.includes('scone') ? productImageByCategory.scones : label.includes('snowball') ? productImageByCategory.snowballs : label.includes('ginger') ? productImageByCategory.ginger : label.includes('choc') ? productImageByCategory.chocolate : label.includes('shortbread') ? productImageByCategory.shortbread : label.includes('oat') ? productImageByCategory.oats : image
           return <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={`${row[0]}-${index}`}><span className="price-product-name"><Image src={rowImage} alt="" width={36} height={36} unoptimized />{cell}</span></th> : <td key={`${row[0]}-${index}`}><span>{cell}</span>{cell !== '—' && <button className="price-add-button" type="button" aria-label={`Add ${row[0]} (${table.columns[index]}) to cart`} onClick={() => addItem({ id: `menu-${table.caption}-${row[0]}-${table.columns[index]}`, name: `${row[0]} · ${table.columns[index]}`, price: parseRand(cell), image: rowImage, imageAlt: `A photograph from Tee’s Warm Delights bakery collection` })}>Add to cart</button>}</td>)}</tr>
         })}</tbody>
       </table>
@@ -517,9 +521,15 @@ export function About() {
   return (
     <section className="about about-story section-pad" id="about">
       <div className="page-width about-story-grid">
-        <Reveal className="about-story-photo">
-          <Image src={teePortrait.src} alt={teePortrait.alt} fill unoptimized sizes="(max-width: 760px) 88vw, 40vw" />
-          <span>TEE · TIYISELANI MALULEKE</span>
+        <Reveal className="about-story-photo-gallery">
+          <div className="about-story-photo about-story-photo-main">
+            <Image src={teePortrait.src} alt={teePortrait.alt} fill unoptimized sizes="(max-width: 760px) 60vw, 30vw" />
+            <span>TEE · TIYISELANI MALULEKE</span>
+          </div>
+          <div className="about-story-photo about-story-photo-closeup">
+            <Image src={teePortraitCloseup.src} alt={teePortraitCloseup.alt} fill unoptimized sizes="(max-width: 760px) 35vw, 18vw" />
+            <span>MEET TEE</span>
+          </div>
         </Reveal>
         <Reveal className="about-story-copy">
           <p className="eyebrow"><span /> MEET TEE</p>

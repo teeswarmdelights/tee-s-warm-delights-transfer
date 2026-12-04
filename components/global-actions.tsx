@@ -16,6 +16,14 @@ export function CartLink({ className = '' }: { className?: string }) {
   )
 }
 
+export function MobileWhatsAppLink() {
+  return (
+    <a className="mobile-whatsapp-link" href="https://wa.me/27678106965" target="_blank" rel="noreferrer" aria-label="Ask Tee About This on WhatsApp" title="Ask Tee About This">
+      <Image src="https://thesvg.org/icons/whatsapp/default.svg" alt="" width={18} height={18} unoptimized aria-hidden="true" />
+    </a>
+  )
+}
+
 export function FloatingWhatsApp() {
   return (
     <a className="whatsapp-float" href="https://wa.me/27678106965" target="_blank" rel="noreferrer" aria-label="Ask Tee about this on WhatsApp">

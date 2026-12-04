@@ -1,4 +1,4 @@
-export type ProductKind = 'biscuits' | 'muffins' | 'queen-cakes' | 'scones' | 'snowballs' | 'treats'
+export type ProductKind = 'biscuits' | 'muffins' | 'queen-cakes' | 'scones' | 'snowballs' | 'hot-cross-buns' | 'treats'
 
 export type DelightSection = {
   eyebrow: string
@@ -135,7 +135,7 @@ const originalBakeryProducts: BakeryProduct[] = [
 
 function productFromPhoto(
   sourceSlug: string,
-  product: { slug: string; title: string; note: string; photoIndex: number; description: string; varieties: string },
+  product: { slug: string; title: string; note: string; photoIndex: number; description: string; varieties: string; kind?: ProductKind },
 ): BakeryProduct {
   const original = originalBakeryProducts.find((item) => item.slug === sourceSlug)
   if (!original) throw new Error(`Missing product template: ${sourceSlug}`)
@@ -150,6 +150,7 @@ function productFromPhoto(
   return {
     ...original,
     slug: product.slug,
+    kind: product.kind ?? original.kind,
     title: product.title,
     note: product.note,
     image: photo.src,
@@ -169,7 +170,7 @@ export const bakeryProducts: BakeryProduct[] = [
     varieties: 'The supplied photographs show golden, chocolate and red velvet biscuit assortments.',
   }),
   productFromPhoto('scones', {
-    slug: 'scones', title: 'Freshly baked scones', note: 'Golden, tender and made to share', photoIndex: 3,
+    slug: 'scones', title: 'Freshly baked scones', note: 'Golden, tender and made to share', photoIndex: 15,
     description: 'Golden scones piled on a serving tray, ready for a slow morning, a shared tea or a generous favourite topping.',
     varieties: 'Plain and flavoured scones are listed on the menu; ask Tee about current availability.',
   }),
@@ -187,6 +188,42 @@ export const bakeryProducts: BakeryProduct[] = [
     slug: 'oat-crunchies', title: 'Oat crunchies', note: 'A golden, crumbly favourite', photoIndex: 10,
     description: 'Golden oat crunchies served on a plate, with a home-baked texture and a little something sweet in every bite.',
     varieties: 'Coconut oat crunchies are listed on the menu.',
+  }),
+  productFromPhoto('assorted-biscuits', {
+    slug: 'ginger-biscuits', title: 'Ginger biscuits', note: 'Warm spice and a crisp bite', photoIndex: 18,
+    description: 'Crackled ginger biscuits photographed fresh from Tee’s kitchen, with a golden finish and a cosy spice note.',
+    varieties: 'Ginger biscuits are listed on the menu.',
+  }),
+  productFromPhoto('assorted-biscuits', {
+    slug: 'cookie-selection', title: 'Cookie selection', note: 'A colourful cookie box', photoIndex: 19,
+    description: 'A playful selection of decorated cookies in chocolate, red velvet and golden sprinkle flavours.',
+    varieties: 'Ask Tee which cookie flavours are available for your order.',
+  }),
+  productFromPhoto('assorted-biscuits', {
+    slug: 'chocolate-chip-cookies', title: 'Chocolate chip cookies', note: 'A soft-centred chocolate favourite', photoIndex: 21,
+    description: 'A generous golden cookie with chocolate chips, photographed on a simple white setting.',
+    varieties: 'Ask Tee about current availability.',
+  }),
+  productFromPhoto('assorted-biscuits', {
+    slug: 'red-velvet-cookies', title: 'Red velvet cookies', note: 'Rich red velvet with white chocolate', photoIndex: 24,
+    description: 'A close-up of Tee’s red velvet cookie with pieces of white chocolate throughout.',
+    varieties: 'Ask Tee about current availability.',
+  }),
+  productFromPhoto('scones', {
+    slug: 'assorted-scones', title: 'Assorted berry scones', note: 'Golden scones with berry centres', photoIndex: 16,
+    description: 'A fresh green bowl filled with golden berry scones, ready for a tea table or a sharing platter.',
+    varieties: 'Berry scones are shown in the supplied photos; ask Tee about the current selection.',
+  }),
+  productFromPhoto('snowballs', {
+    slug: 'pink-snowballs', title: 'Pink coconut snowballs', note: 'Soft, coconut-dusted and sweet', photoIndex: 28,
+    description: 'Soft pink snowballs rolled in coconut and photographed cooling on a wire rack.',
+    varieties: 'Snowballs with cream are listed on the menu; ask Tee about the pink variety.',
+  }),
+  productFromPhoto('scones', {
+    slug: 'hot-cross-buns', title: 'Hot cross buns', note: 'Golden buns with iced crosses', photoIndex: 29,
+    description: 'A tray of golden hot cross buns, freshly baked and finished with their familiar iced crosses.',
+    varieties: 'Ask Tee about seasonal availability.',
+    kind: 'hot-cross-buns',
   }),
 ]
 
