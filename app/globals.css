@@ -439,8 +439,10 @@ button { font: inherit; }
 .product-scene-canvas { position: fixed; z-index: 6; inset: 0; width: 100vw; height: 100svh; pointer-events: none; }
 .product-scene-canvas canvas { display: block; width: 100% !important; height: 100% !important; pointer-events: none; }
 .product-scene-fallback { position: fixed; z-index: 6; inset: 0; width: 100vw; height: 100svh; pointer-events: none; }
-.product-fallback-image { position: absolute; top: 50%; left: 72%; width: clamp(280px, 42vw, 540px); aspect-ratio: 1; overflow: hidden; border: 7px solid rgba(255,253,249,.94); border-radius: 48% 52% 50% 50%; background: #eaded4; box-shadow: 0 24px 50px rgba(42,35,31,.2), 0 0 0 1px rgba(179,152,104,.48); transform: translate(-50%, -50%) perspective(900px) rotateY(-12deg) rotateX(6deg) scale(var(--pose-scale, 1)); transform-origin: center; will-change: left, top, transform; }
-.product-fallback-image img { object-fit: cover; }
+.product-fallback-image { position: absolute; top: 50%; left: 72%; width: clamp(280px, 42vw, 540px); aspect-ratio: 1; overflow: hidden; border: 7px solid rgba(255,253,249,.94); border-radius: 50%; background: #eaded4; box-shadow: 0 24px 50px rgba(42,35,31,.2), 0 0 0 1px rgba(179,152,104,.48); transform: translate(-50%, -50%) rotate(var(--pose-roll, 0deg)) scale(var(--pose-scale, 1)); transform-origin: center; transition: left .42s cubic-bezier(.2,.7,.2,1), top .42s cubic-bezier(.2,.7,.2,1), transform .42s cubic-bezier(.2,.7,.2,1); will-change: left, top, transform; }
+.product-fallback-image img { border-radius: 50%; object-fit: cover; animation: product-photo-spin 4s linear infinite; }
+@keyframes product-photo-spin { to { transform: rotate(360deg) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .product-fallback-image { transition: none; } .product-fallback-image img { animation: none; } }
 @media (max-width: 760px) {
   .product-fallback-image { width: clamp(190px, 72vw, 320px); border-width: 5px; }
 }
