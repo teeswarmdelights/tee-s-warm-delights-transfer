@@ -1,3 +1,5 @@
+import { galleryPhotos } from '@/lib/product-gallery'
+
 export type CatalogueCategoryId = 'biscuits' | 'scones-baked-goods' | 'recipe-ebooks'
 
 export type CatalogueProduct = {
@@ -20,9 +22,9 @@ export type CatalogueCategory = {
   products: CatalogueProduct[]
 }
 
-const biscuitsImage = '/images/biscuits.webp'
-const sconesImage = '/images/scones.webp'
-const ebooksImage = '/images/recipe-collection.webp'
+const biscuitsImage = galleryPhotos[0].src
+const sconesImage = galleryPhotos[3].src
+const ebooksImage = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.13-Pr9bzR23ChSmQFvG8H1Ez35mW2yEtu.jpeg'
 
 export const catalogueCategories: CatalogueCategory[] = [
   {

@@ -4,6 +4,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { bakeryProducts } from '@/lib/bakery-products'
+import { CartLink } from '@/components/global-actions'
+import { useCart, parseRand } from '@/components/cart-provider'
+import { productImageByCategory, teePortrait } from '@/lib/product-gallery'
 import {
   ArrowDown,
   ArrowRight,
@@ -143,6 +146,7 @@ const navItems = [
   { label: 'Catalogue', href: '/catalogue' },
   { label: 'Menu & prices', href: '/menu-prices' },
   { label: 'Our story', href: '/our-story' },
+  { label: 'Scenes', href: '/scenes' },
 ]
 
 function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -181,6 +185,7 @@ export function Header() {
         {navItems.map((item) => (
           <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
         ))}
+        <CartLink />
         <Link className="nav-contact" href="/contact" onClick={() => setMenuOpen(false)}>
           Get in touch <ArrowUpRight size={14} strokeWidth={1.6} />
         </Link>
@@ -458,12 +463,19 @@ export function Delights() {
 }
 
 function PriceTable({ table }: { table: { caption: string; columns: string[]; rows: string[][] } }) {
+  const { addItem } = useCart()
+  const image = table.caption.toLowerCase().includes('scone') ? productImageByCategory.scones : productImageByCategory.biscuits
+
   return (
     <div className="menu-table-scroll" tabIndex={0} aria-label={`Scrollable ${table.caption} price table`}>
       <table className="menu-table">
         <caption>{table.caption}</caption>
         <thead><tr>{table.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
-        <tbody>{table.rows.map((row) => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={`${row[0]}-${index}`}>{cell}</th> : <td key={`${row[0]}-${index}`}>{cell}</td>)}</tr>)}</tbody>
+        <tbody>{table.rows.map((row) => {
+          const label = row[0].toLowerCase()
+          const rowImage = label.includes('scone') ? productImageByCategory.scones : label.includes('choc') ? productImageByCategory.chocolate : label.includes('shortbread') ? productImageByCategory.shortbread : label.includes('oat') ? productImageByCategory.oats : image
+          return <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={`${row[0]}-${index}`}><span className="price-product-name"><Image src={rowImage} alt="" width={36} height={36} unoptimized />{cell}</span></th> : <td key={`${row[0]}-${index}`}><span>{cell}</span>{cell !== '—' && <button className="price-add-button" type="button" aria-label={`Add ${row[0]} (${table.columns[index]}) to cart`} onClick={() => addItem({ id: `menu-${table.caption}-${row[0]}-${table.columns[index]}`, name: `${row[0]} · ${table.columns[index]}`, price: parseRand(cell), image: rowImage, imageAlt: `A photograph from Tee’s Warm Delights bakery collection` })}>Add to cart</button>}</td>)}</tr>
+        })}</tbody>
       </table>
     </div>
   )
@@ -503,15 +515,22 @@ export function MenuPrices() {
 
 export function About() {
   return (
-    <section className="about section-pad" id="about">
-      <Reveal className="about-inner page-width">
-        <p className="eyebrow"><span /> A LITTLE ABOUT US</p>
-        <h2>Good food. Warm company.<br /><em>A little bit of magic.</em></h2>
-        <p className="about-copy">Tee&apos;s Warm Delights is a bakery, coffee shop and baking studio built around the simple joy of making something delicious. We&apos;re here for the shared treats, the new skills and the small moments that stay with you.</p>
-        <div className="about-signoff"><Sparkles className="signoff-flower" size={18} strokeWidth={1.3} aria-hidden="true" /><span>Come as you are. Leave with something lovely.</span></div>
-      </Reveal>
-      <span className="about-decoration about-decoration-left" aria-hidden="true">T</span>
-      <span className="about-decoration about-decoration-right" aria-hidden="true">W</span>
+    <section className="about about-story section-pad" id="about">
+      <div className="page-width about-story-grid">
+        <Reveal className="about-story-photo">
+          <Image src={teePortrait.src} alt={teePortrait.alt} fill unoptimized sizes="(max-width: 760px) 88vw, 40vw" />
+          <span>TEE · TIYISELANI MALULEKE</span>
+        </Reveal>
+        <Reveal className="about-story-copy">
+          <p className="eyebrow"><span /> MEET TEE</p>
+          <h1>Made from a <em>dream.</em></h1>
+          <p>Tee, formally known as Tiyiselani Maluleke, is a self-taught baker whose journey is guided by a dream, a deep passion and a genuine love for baking.</p>
+          <p>In recent years, Tee began turning that love into something meaningful. Through patience, practice, creativity and a willingness to keep learning, she has grown her skills one bake at a time—creating homemade treats that bring people together.</p>
+          <p>What started as a personal dream has grown into Tee&apos;s Warm Delights, supported by a community of more than 100,000 followers and supporters across social media. Their encouragement reflects the joy people find in her creations and the care she puts into every batch.</p>
+          <p>Today, the brand represents more than baked goods. It is a story of determination, creativity and the courage to follow a dream, shared through warm moments and something delicious on the table.</p>
+          <div className="about-signoff"><Sparkles className="signoff-flower" size={18} strokeWidth={1.3} aria-hidden="true" /><span>Thank you for being part of the journey.</span></div>
+        </Reveal>
+      </div>
     </section>
   )
 }
@@ -532,6 +551,11 @@ export function Contact() {
         <Reveal className="contact-details">
           <div className="contact-detail"><span className="detail-number">01</span><div><span className="detail-label">FIND US</span><p><MapPin size={16} strokeWidth={1.5} /> Selcourt Estate<br /><span className="address-indent">Springs, South Africa</span></p></div></div>
           <div className="contact-detail"><span className="detail-number">02</span><div><span className="detail-label">ORDERS & ENQUIRIES</span><a href={whatsappUrl} target="_blank" rel="noreferrer">Chat with us on WhatsApp <ArrowUpRight size={14} strokeWidth={1.5} /></a></div></div>
+          <div className="social-links" aria-label="Tee’s Warm Delights social media">
+            <a href="https://www.instagram.com/tees_warmdelights" target="_blank" rel="noreferrer"><img src="https://thesvg.org/icons/instagram/default.svg" alt="" /><span>Instagram</span><strong>@tees_warmdelights</strong></a>
+            <a href="https://www.facebook.com/search/top?q=Tee%27s%20Warm%20Delights" target="_blank" rel="noreferrer"><img src="https://thesvg.org/icons/facebook/default.svg" alt="" /><span>Facebook</span><strong>Tee&apos;s Warm Delights</strong></a>
+            <a href="https://www.tiktok.com/@tees_warm_delghts" target="_blank" rel="noreferrer"><img src="https://thesvg.org/icons/tiktok/default.svg" alt="" /><span>TikTok</span><strong>@tees_warm_delghts</strong></a>
+          </div>
           <p className="collection-note">Collection and delivery arrangements are made separately. Please get in touch to discuss what works for you.</p>
         </Reveal>
       </div>

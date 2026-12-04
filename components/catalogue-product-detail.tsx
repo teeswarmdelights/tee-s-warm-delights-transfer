@@ -1,10 +1,14 @@
+'use client'
+
 import Image from 'next/image'
+import { useCart, parseRand } from '@/components/cart-provider'
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight, Home } from 'lucide-react'
 import type { CatalogueProduct } from '@/lib/catalogue-products'
 import { getProductWhatsAppUrl } from '@/lib/catalogue-products'
 
 export function CatalogueProductDetail({ product }: { product: CatalogueProduct }) {
+  const { addItem } = useCart()
   const meta = product.quantity ?? (product.recipeCount ? `${product.recipeCount} recipes` : undefined)
 
   return (
@@ -16,8 +20,7 @@ export function CatalogueProductDetail({ product }: { product: CatalogueProduct 
         </nav>
         <article className="catalogue-detail">
           <div className="catalogue-detail-image">
-            <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 760px) 100vw, 52vw" priority />
-            <span className="catalogue-image-note">Representative image</span>
+            <Image src={product.image} alt={product.imageAlt} fill unoptimized sizes="(max-width: 760px) 100vw, 52vw" priority />
             {product.digital && <span className="catalogue-format-tag">DIGITAL RECIPE</span>}
           </div>
           <div className="catalogue-detail-copy">
@@ -28,9 +31,10 @@ export function CatalogueProductDetail({ product }: { product: CatalogueProduct 
             {product.digital && !meta && <p className="catalogue-detail-meta">Digital recipe eBook</p>}
             <p className="catalogue-detail-price">{product.price}</p>
             <p className="catalogue-detail-note">Enquire with Tee about this product. Selecting WhatsApp opens a message draft; it does not confirm an order.</p>
-            <a className="catalogue-detail-order" href={getProductWhatsAppUrl(product)} target="_blank" rel="noreferrer">
-              Order via WhatsApp <ArrowUpRight aria-hidden="true" />
-            </a>
+            <button className="catalogue-detail-order" type="button" onClick={() => addItem({ id: product.slug, name: product.name, price: parseRand(product.price), image: product.image, imageAlt: product.imageAlt })}>
+              Add to Cart <ArrowUpRight aria-hidden="true" />
+            </button>
+            <a className="catalogue-detail-back" href={getProductWhatsAppUrl(product)} target="_blank" rel="noreferrer">Ask Tee about availability on WhatsApp</a>
             <Link className="catalogue-detail-back" href="/catalogue">Continue browsing the catalogue</Link>
           </div>
         </article>

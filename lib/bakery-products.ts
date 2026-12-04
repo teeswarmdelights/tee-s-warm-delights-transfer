@@ -20,7 +20,9 @@ export type BakeryProduct = {
   sections: [DelightSection, DelightSection, DelightSection, DelightSection]
 }
 
-export const bakeryProducts: BakeryProduct[] = [
+import { galleryPhotos } from '@/lib/product-gallery'
+
+const originalBakeryProducts: BakeryProduct[] = [
   {
     slug: 'assorted-biscuits',
     kind: 'biscuits',
@@ -129,6 +131,63 @@ export const bakeryProducts: BakeryProduct[] = [
       { eyebrow: 'MAKE IT A MOMENT', heading: 'Good food. Warm company.', body: 'Tell Tee what you’re celebrating and ask about a homemade selection for your table.' },
     ],
   },
+]
+
+function productFromPhoto(
+  sourceSlug: string,
+  product: { slug: string; title: string; note: string; photoIndex: number; description: string; varieties: string },
+): BakeryProduct {
+  const original = originalBakeryProducts.find((item) => item.slug === sourceSlug)
+  if (!original) throw new Error(`Missing product template: ${sourceSlug}`)
+  const photo = galleryPhotos[product.photoIndex]
+  const sectionCopy: [DelightSection, DelightSection, DelightSection, DelightSection] = [
+    { eyebrow: 'FRESH FROM TEE’S KITCHEN', heading: product.title, body: product.description },
+    { eyebrow: 'MADE WITH CARE', heading: 'A homemade favourite', body: `Made in small batches and photographed fresh from Tee’s kitchen, ${product.title.toLowerCase()} are ready to share.` },
+    { eyebrow: 'A LITTLE MORE TO LOVE', heading: 'Find your favourite', body: product.varieties },
+    { eyebrow: 'MAKE IT A TREAT', heading: 'Good things, made with love.', body: 'Check the menu for sizes and prices, then message Tee to ask about availability and collection.' },
+  ] as const
+
+  return {
+    ...original,
+    slug: product.slug,
+    title: product.title,
+    note: product.note,
+    image: photo.src,
+    position: '50% 50%',
+    scale: 1,
+    alt: photo.alt,
+    description: product.description,
+    varieties: product.varieties,
+    sections: sectionCopy,
+  }
+}
+
+export const bakeryProducts: BakeryProduct[] = [
+  productFromPhoto('assorted-biscuits', {
+    slug: 'assorted-biscuits', title: 'Assorted biscuits', note: 'A box full of little favourites', photoIndex: 0,
+    description: 'A colourful mix of cream-filled biscuit favourites, made for sharing over a cup of tea or bringing to the centre of the table.',
+    varieties: 'The supplied photographs show golden, chocolate and red velvet biscuit assortments.',
+  }),
+  productFromPhoto('scones', {
+    slug: 'scones', title: 'Freshly baked scones', note: 'Golden, tender and made to share', photoIndex: 3,
+    description: 'Golden scones piled on a serving tray, ready for a slow morning, a shared tea or a generous favourite topping.',
+    varieties: 'Plain and flavoured scones are listed on the menu; ask Tee about current availability.',
+  }),
+  productFromPhoto('assorted-biscuits', {
+    slug: 'chocolate-biscuits', title: 'Chocolate biscuits', note: 'Rich cocoa, made for sharing', photoIndex: 11,
+    description: 'A plate of rich chocolate biscuits with a delicate snowflake pattern, photographed fresh from Tee’s kitchen.',
+    varieties: 'Chocolate biscuit varieties shown in the supplied product photographs.',
+  }),
+  productFromPhoto('assorted-biscuits', {
+    slug: 'shortbread-biscuits', title: 'Shortbread biscuits', note: 'Golden, buttery little squares', photoIndex: 13,
+    description: 'Golden square shortbread biscuits with a tender crumb, tucked together in a ceramic dish.',
+    varieties: 'Milky shortbread and other biscuit favourites are listed on the menu.',
+  }),
+  productFromPhoto('assorted-biscuits', {
+    slug: 'oat-crunchies', title: 'Oat crunchies', note: 'A golden, crumbly favourite', photoIndex: 10,
+    description: 'Golden oat crunchies served on a plate, with a home-baked texture and a little something sweet in every bite.',
+    varieties: 'Coconut oat crunchies are listed on the menu.',
+  }),
 ]
 
 export function getBakeryProduct(slug: string) {

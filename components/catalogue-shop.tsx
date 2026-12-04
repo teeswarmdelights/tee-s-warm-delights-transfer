@@ -1,9 +1,16 @@
+'use client'
+
 import Image from 'next/image'
+import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Home } from 'lucide-react'
 import { catalogueCategories, getProductWhatsAppUrl } from '@/lib/catalogue-products'
+import { parseRand, useCart } from '@/components/cart-provider'
 
 export function CatalogueShop() {
+  const { addItem } = useCart()
+  const [addedProduct, setAddedProduct] = useState('')
+
   return (
     <section className="catalogue-page">
       <div className="catalogue-width">
@@ -36,8 +43,7 @@ export function CatalogueShop() {
               {category.products.map((product) => (
                 <article className={`catalogue-card${product.digital ? ' catalogue-card-digital' : ''}`} key={product.slug}>
                   <Link className="catalogue-card-image" href={`/catalogue/${product.slug}`} aria-label={`View details for ${product.name}`}>
-                    <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 390px) 90vw, (max-width: 760px) 46vw, (max-width: 1100px) 30vw, 360px" />
-                    <span className="catalogue-image-note">Representative image</span>
+                    <Image src={product.image} alt={product.imageAlt} fill unoptimized sizes="(max-width: 390px) 90vw, (max-width: 760px) 46vw, (max-width: 1100px) 30vw, 360px" />
                     {product.digital && <span className="catalogue-format-tag">DIGITAL RECIPE</span>}
                   </Link>
                   <div className="catalogue-card-content">
@@ -55,10 +61,15 @@ export function CatalogueShop() {
                     <p className="catalogue-price">{product.price}</p>
                     <div className="catalogue-card-actions">
                       <Link className="catalogue-details-action" href={`/catalogue/${product.slug}`}>View details</Link>
-                      <a className="catalogue-order-action" href={getProductWhatsAppUrl(product)} target="_blank" rel="noreferrer">
-                        Order via WhatsApp <ArrowUpRight aria-hidden="true" />
-                      </a>
+                      <button className="catalogue-order-action" type="button" onClick={() => {
+                        addItem({ id: product.slug, name: product.name, price: parseRand(product.price), image: product.image, imageAlt: product.imageAlt })
+                        setAddedProduct(product.name)
+                      }}>
+                        Add to Cart <ArrowUpRight aria-hidden="true" />
+                      </button>
                     </div>
+                    {addedProduct === product.name && <span className="catalogue-cart-feedback" role="status">Added to your shared cart</span>}
+                    <a className="catalogue-whatsapp-link" href={getProductWhatsAppUrl(product)} target="_blank" rel="noreferrer">Ask Tee about availability</a>
                   </div>
                 </article>
               ))}
@@ -66,7 +77,6 @@ export function CatalogueShop() {
           </section>
         ))}
 
-        <p className="catalogue-photo-note">Product-specific catalogue photographs weren’t available as separate image files, so existing bakery range photos are shown as references. They can be replaced with individual product photographs when supplied.</p>
       </div>
     </section>
   )
