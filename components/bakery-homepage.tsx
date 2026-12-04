@@ -5,11 +5,10 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { bakeryProducts } from '@/lib/bakery-products'
 import { CartLink, MobileWhatsAppLink } from '@/components/global-actions'
-import { useCart, parseRand } from '@/components/cart-provider'
-import { galleryPhotos, productImageByCategory, teePortrait, teePortraitCloseup } from '@/lib/product-gallery'
+import HomeFeaturedProducts from '@/components/home-featured-products'
+import MenuPriceCards from '@/components/menu-price-cards'
+import { galleryPhotos, teePortrait, teePortraitCloseup } from '@/lib/product-gallery'
 import {
-  ArrowDown,
-  ArrowRight,
   ArrowUpRight,
   MapPin,
   Menu,
@@ -19,6 +18,8 @@ import {
 } from 'lucide-react'
 
 const whatsappUrl = 'https://wa.me/27678106965'
+const bakingClassesMessage = "Hello Tee's Warm Delights! I am interested in joining your baking classes. Please let me know how I can join and get more information."
+const bakingClassesWhatsAppUrl = `${whatsappUrl}?text=${encodeURIComponent(bakingClassesMessage)}`
 
 const brandImages = {
   logo: '/images/tee-warm-delights-logo.png',
@@ -31,54 +32,6 @@ const brandImages = {
   muffinMenu: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.10%20%281%29-z1NtUIbhWuFU7b0SMT3pRFfop1jfCC.jpeg',
   ebookOffer: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.23.38-ycSmrIqy24fMKmCAc8W8WonkJQ2AIx.jpeg',
 }
-
-const showcases = [
-  {
-    title: 'Assorted biscuits',
-    eyebrow: 'A LITTLE SOMETHING SWEET',
-    image: productImageByCategory.biscuits,
-    imagePosition: '50% 53%',
-    imageScale: 1.08,
-    alt: galleryPhotos[17].alt,
-    color: '#f5e6e2',
-  },
-  {
-    title: 'Berry scones',
-    eyebrow: 'FRESH FROM THE OVEN',
-    image: galleryPhotos[15].src,
-    imagePosition: '50% 55%',
-    imageScale: 1.08,
-    alt: galleryPhotos[15].alt,
-    color: '#f8f1e8',
-  },
-  {
-    title: 'Colourful cookies',
-    eyebrow: 'A LITTLE JOY IN EVERY BITE',
-    image: productImageByCategory.cookies,
-    imagePosition: '50% 54%',
-    imageScale: 1.08,
-    alt: galleryPhotos[19].alt,
-    color: '#f0e3df',
-  },
-  {
-    title: 'Chocolate biscuits',
-    eyebrow: 'COCOA AND CRUMB',
-    image: productImageByCategory.chocolate,
-    imagePosition: '43% 55%',
-    imageScale: 1.08,
-    alt: galleryPhotos[20].alt,
-    color: '#f6eee3',
-  },
-  {
-    title: 'Hot cross buns',
-    eyebrow: 'BAKED FOR SHARING',
-    image: productImageByCategory.hotCrossBuns,
-    imagePosition: '50% 54%',
-    imageScale: 1.08,
-    alt: galleryPhotos[29].alt,
-    color: '#f4e7e8',
-  },
-]
 
 const biscuitPrices = {
   caption: 'Biscuits & snowballs',
@@ -152,11 +105,27 @@ const treatBoxPrices = {
 
 const navItems = [
   { label: 'Home', href: '/' },
-  { label: 'Our delights', href: '/our-delights' },
-  { label: 'Catalogue', href: '/catalogue' },
-  { label: 'Menu & prices', href: '/menu-prices' },
-  { label: 'Our story', href: '/our-story' },
-  { label: 'Scenes', href: '/scenes' },
+  { label: 'Our Story', href: '/our-story' },
+  { label: 'Baked Goods', href: '/catalogue' },
+  { label: 'eBooks', href: '/catalogue#recipe-ebooks' },
+  { label: 'Get in Touch', href: '/contact' },
+]
+
+const menuSections: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+  {
+    title: 'Shop',
+    links: [
+      { label: 'Baked Goods', href: '/catalogue' },
+      { label: 'eBooks', href: '/catalogue#recipe-ebooks' },
+    ],
+  },
+  {
+    title: 'About Tee',
+    links: [
+      { label: 'Our Story', href: '/our-story' },
+      { label: 'Get in Touch', href: '/contact' },
+    ],
+  },
 ]
 
 function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -188,235 +157,73 @@ export function Header() {
 
   return (
     <header className="site-header">
+      <button
+        className="menu-toggle"
+        type="button"
+        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-controls="primary-navigation"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        {menuOpen ? <X size={21} /> : <Menu size={21} />}
+      </button>
       <Link className="wordmark" href="/" aria-label="Tee's Warm Delights home">
         <span className="wordmark-logo" role="img" aria-label="Tee's Warm Delights logo" style={{ backgroundImage: `url("${brandImages.logo}")` }} />
       </Link>
-      <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-        {navItems.map((item) => (
-          <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
+      {menuOpen && <button className="menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />}
+      <nav id="primary-navigation" className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation" aria-hidden={!menuOpen}>
+        <div className="main-nav-intro">
+          <span>TEE&apos;S WARM DELIGHTS</span>
+          <p>Find something lovely.</p>
+        </div>
+        <Link className="main-nav-home" href="/" onClick={() => setMenuOpen(false)}>Home</Link>
+        {menuSections.map((section) => (
+          <div className="main-nav-section" key={section.title}>
+            <p>{section.title}</p>
+            {section.links.map((item) => item.external
+              ? <a className="main-nav-link main-nav-classes" href={item.href} key={item.href} target="_blank" rel="noreferrer">{item.label}<ArrowUpRight size={15} aria-hidden="true" /></a>
+              : <Link className="main-nav-link" href={item.href} key={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>)}
+          </div>
         ))}
-        <Link className="nav-contact" href="/contact" onClick={() => setMenuOpen(false)}>
-          Get in touch <ArrowUpRight size={14} strokeWidth={1.6} />
-        </Link>
+        <div className="main-nav-section">
+          <p>Classes</p>
+          <a className="main-nav-link main-nav-classes" href={bakingClassesWhatsAppUrl} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Baking Classes<ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
       </nav>
       <div className="header-actions">
         <MobileWhatsAppLink />
         <CartLink />
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
       </div>
     </header>
   )
 }
 
-function easeTurn(value: number) {
-  const x1 = 0.42
-  const x2 = 0.58
-  let parameter = value
-
-  for (let iteration = 0; iteration < 5; iteration += 1) {
-    const inverse = 1 - parameter
-    const curveX = 3 * inverse * inverse * parameter * x1 + 3 * inverse * parameter * parameter * x2 + parameter ** 3
-    const slope = 3 * inverse * inverse * x1 + 6 * inverse * parameter * (x2 - x1) + 3 * parameter * parameter * (1 - x2)
-    if (Math.abs(slope) < 0.0001) break
-    parameter -= (curveX - value) / slope
-  }
-
-  const inverse = 1 - parameter
-  return 3 * inverse * parameter * parameter + parameter ** 3
-}
-
-function blendColors(start: string, end: string, progress: number) {
-  const from = start.match(/[\da-f]{2}/gi)?.map((part) => Number.parseInt(part, 16)) ?? [0, 0, 0]
-  const to = end.match(/[\da-f]{2}/gi)?.map((part) => Number.parseInt(part, 16)) ?? [0, 0, 0]
-  const channels = from.map((channel, index) => Math.round(channel + (to[index] - channel) * progress))
-  return `rgb(${channels.join(', ')})`
-}
-
-function RotatingShowcase({
-  activeIndex,
-  onActiveIndexChange,
-  heroRef,
-}: {
-  activeIndex: number
-  onActiveIndexChange: (index: number) => void
-  heroRef: React.RefObject<HTMLElement | null>
-}) {
-  const stageRef = useRef<HTMLDivElement>(null)
-  const ringRef = useRef<HTMLDivElement>(null)
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([])
-
-  useEffect(() => {
-    const stage = stageRef.current
-    const ring = ringRef.current
-    const hero = heroRef.current
-    if (!stage || !ring || !hero) return
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const hold = reducedMotion ? 3000 : 1400
-    const turn = reducedMotion ? 1 : 500
-    const cycle = hold + turn
-    let step = 0
-    let lastActiveIndex = 0
-    let phaseStart = performance.now()
-    let previousFrame = phaseStart
-    let stageWidth = stage.clientWidth
-    let stageHeight = stage.clientHeight
-    let frame = 0
-
-    const measure = () => {
-      stageWidth = stage.clientWidth
-      stageHeight = stage.clientHeight
-    }
-
-    const draw = (position: number, currentStep: number, progress: number) => {
-      const centerX = stageWidth * 0.52
-      const centerY = stageHeight * 0.06
-      const radius = stageWidth * 0.366
-      const diameter = Math.min(stageWidth * 0.47, 330)
-      const nextStep = (currentStep + 1) % showcases.length
-      const background = blendColors(showcases[currentStep].color, showcases[nextStep].color, progress)
-      hero.style.setProperty('--hero-tone', background)
-      ring.style.left = `${centerX}px`
-      ring.style.top = `${centerY}px`
-      ring.style.transform = `translate(-50%, -50%) rotate(${position * 72}deg)`
-
-      showcases.forEach((_, index) => {
-        const card = cardRefs.current[index]
-        if (!card) return
-
-        let difference = ((index - position) % showcases.length + showcases.length) % showcases.length
-        if (difference >= showcases.length / 2) difference -= showcases.length
-        const angle = (90 - difference * 72) * (Math.PI / 180)
-        const distance = Math.abs(difference)
-        const smallRatio = 0.54
-        const scale = distance <= 1
-          ? 1 + (smallRatio - 1) * distance
-          : smallRatio - (distance - 1) * 0.08
-        const x = centerX + radius * Math.cos(angle)
-        const y = centerY + radius * Math.sin(angle)
-
-        card.style.left = `${x}px`
-        card.style.top = `${y}px`
-        card.style.width = `${diameter}px`
-        card.style.zIndex = `${4 + Math.round(100 - distance * 20)}`
-        card.style.transform = `translate(-50%, -50%) scale(${scale})`
-      })
-    }
-
-    const update = (now: number) => {
-      if (now - previousFrame > 250) phaseStart = now
-      previousFrame = now
-
-      let elapsed = now - phaseStart
-      while (elapsed >= cycle) {
-        step = (step + 1) % showcases.length
-        phaseStart += cycle
-        elapsed = now - phaseStart
-      }
-
-      const progress = reducedMotion ? 0 : elapsed < hold ? 0 : easeTurn(Math.min(1, (elapsed - hold) / turn))
-      const position = step + progress
-      const nextActiveIndex = reducedMotion ? step : (step + (progress >= 0.5 ? 1 : 0)) % showcases.length
-      if (nextActiveIndex !== lastActiveIndex) {
-        lastActiveIndex = nextActiveIndex
-        onActiveIndexChange(nextActiveIndex)
-      }
-
-      draw(position, step, progress)
-      frame = window.requestAnimationFrame(update)
-    }
-
-    measure()
-    window.addEventListener('resize', measure)
-    if (reducedMotion) {
-      draw(0, 0, 0)
-      const interval = window.setInterval(() => {
-        step = (step + 1) % showcases.length
-        lastActiveIndex = step
-        onActiveIndexChange(step)
-        draw(step, step, 0)
-      }, 3000)
-      return () => {
-        window.removeEventListener('resize', measure)
-        window.clearInterval(interval)
-      }
-    }
-
-    frame = window.requestAnimationFrame(update)
-    return () => {
-      window.removeEventListener('resize', measure)
-      window.cancelAnimationFrame(frame)
-    }
-  }, [heroRef, onActiveIndexChange])
-
-  return (
-    <div ref={stageRef} className="showcase-stage" aria-label="Rotating showcase of bakery treats, classes, and recipes">
-      <div className="turntable-shadow" aria-hidden="true" />
-      <div ref={ringRef} className="turntable" aria-hidden="true">
-        <span className="turntable-inlay" />
-      </div>
-      {showcases.map((item, index) => (
-        <div
-          className={`showcase-card${index === activeIndex ? ' is-featured' : ''}`}
-          key={item.title}
-          ref={(element) => { cardRefs.current[index] = element }}
-          aria-hidden={index !== activeIndex}
-          style={{ '--card-tint': item.color } as React.CSSProperties}
-        >
-          <div className="showcase-photo">
-            <Image src={item.image} alt={item.alt} fill unoptimized sizes="(max-width: 700px) 48vw, 330px" priority={index === 0} style={{ objectPosition: item.imagePosition, transform: `scale(${item.imageScale})`, transformOrigin: item.imagePosition }} />
-          </div>
-        </div>
-      ))}
-      <span className="stage-caption">FRESHLY MADE · ALWAYS WITH LOVE</span>
-    </div>
-  )
-}
-
 function Hero() {
-  const [activeIndex, setActiveIndex] = useState(0)
-  const heroRef = useRef<HTMLElement>(null)
-  const active = showcases[activeIndex]
+  const heroPhoto = galleryPhotos[29]
 
   return (
-    <section ref={heroRef} className="hero" id="home" style={{ '--hero-tone': showcases[0].color } as React.CSSProperties}>
-      <div className="hero-grain" aria-hidden="true" />
+    <section className="hero hero-editorial" id="home">
       <Header />
-      <div className="hero-inner">
-        <div className="hero-copy">
-          <p className="eyebrow hero-eyebrow"><span /> BAKED WITH LOVE</p>
-          <h1>
-            <span className="sr-only">Tee&apos;s Warm Delights</span>
-            <span className="hero-brand-image" aria-hidden="true" style={{ backgroundImage: `url("${brandImages.logo}")` }} />
-          </h1>
-          <p className="hero-tagline">Where every bite is made with love.</p>
-          <div className="active-category" aria-live="polite" aria-atomic="true">
-            <span className="category-rule" />
-            <div key={active.title} className="category-copy">
-              <span>{active.eyebrow}</span>
-              <strong>{active.title}</strong>
-            </div>
-          </div>
-          <Link className="button button-dark hero-button" href="/our-delights">
-            Explore our delights <ArrowRight size={16} strokeWidth={1.5} />
+      <div className="hero-banner page-width">
+        <Image src={heroPhoto.src} alt={heroPhoto.alt} fill unoptimized priority sizes="(max-width: 760px) 100vw, 88vw" />
+        <div className="hero-banner-copy">
+          <p className="eyebrow eyebrow-light"><span /> BAKED WITH LOVE · SPRINGS</p>
+          <h1>Good things,<br /><em>made to share.</em></h1>
+          <p className="hero-banner-description">Homemade biscuits, scones, cookies and more, baked with care by Tee.</p>
+          <Link className="button button-cream" href="/our-delights">
+            Explore our delights <ArrowUpRight size={16} strokeWidth={1.5} />
           </Link>
-          <Link className="scroll-cue" href="/our-story"><span>SCROLL TO DISCOVER</span><ArrowDown size={13} strokeWidth={1.5} /></Link>
         </div>
-        <RotatingShowcase activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} heroRef={heroRef} />
-        <div className="hero-stamp" aria-hidden="true"><span>SMALL BATCH</span><Sparkles size={19} strokeWidth={1.3} /><span>MADE WITH LOVE</span></div>
+        <span className="hero-banner-note">SMALL-BATCH BAKING · SELCOURT ESTATE</span>
       </div>
-      <div className="hero-bottomline"><span>SELCOURT ESTATE · SPRINGS, SOUTH AFRICA</span><span>HOMEMADE HAPPINESS, EVERY DAY</span></div>
+      <div className="hero-bottomline page-width">
+        <span>MADE WITH CARE IN SPRINGS, SOUTH AFRICA</span>
+        <Link href="/menu-prices">VIEW 2026 MENU &amp; PRICES <ArrowUpRight size={13} aria-hidden="true" /></Link>
+      </div>
     </section>
   )
 }
+
 
 function Welcome() {
   return (
@@ -476,28 +283,7 @@ export function Delights() {
 }
 
 function PriceTable({ table }: { table: { caption: string; columns: string[]; rows: string[][] } }) {
-  const { addItem } = useCart()
-  const caption = table.caption.toLowerCase()
-  const image = ['scone', 'muffin', 'queen cake'].some((term) => caption.includes(term)) ? productImageByCategory.scones : productImageByCategory.biscuits
-
-  return (
-    <div className="menu-table-scroll" tabIndex={0} aria-label={`Scrollable ${table.caption} price table`}>
-      <table className={`menu-table${table.caption === 'Treat boxes' ? ' menu-table-treat-boxes' : ''}`}>
-        <caption>{table.caption}</caption>
-        <thead><tr>{table.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
-        <tbody>{table.rows.map((row) => {
-          const label = row[0].toLowerCase()
-          const rowImage = label.includes('scone') ? productImageByCategory.scones : label.includes('snowball') ? productImageByCategory.snowballs : label.includes('ginger') ? productImageByCategory.ginger : label.includes('choc') ? productImageByCategory.chocolate : label.includes('shortbread') ? productImageByCategory.shortbread : label.includes('oat') ? productImageByCategory.oats : image
-          return <tr key={row[0]}>{row.map((cell, index) => {
-            if (index === 0) return <th scope="row" key={`${row[0]}-${index}`}><span className="price-product-name"><Image src={rowImage} alt="" width={36} height={36} unoptimized />{cell}</span></th>
-            const isPrice = cell.trim().startsWith('R')
-            const itemName = table.columns[index].toLowerCase() === 'price' ? `${row[0]} · ${table.caption}` : `${row[0]} · ${table.columns[index]}`
-            return <td key={`${row[0]}-${index}`}><span>{cell}</span>{isPrice && <button className="price-add-button" type="button" aria-label={`Add ${itemName} to cart`} onClick={() => addItem({ id: `menu-${table.caption}-${row[0]}-${table.columns[index]}`, name: itemName, price: parseRand(cell), image: rowImage, imageAlt: `A photograph from Tee’s Warm Delights bakery collection` })}>Add to cart</button>}</td>
-          })}</tr>
-        })}</tbody>
-      </table>
-    </div>
-  )
+  return <MenuPriceCards table={table} />
 }
 
 export function MenuPrices() {
@@ -603,7 +389,13 @@ export function Contact() {
 }
 
 function HomeDestinations() {
-  const destinations = [...navItems, { label: 'Get in touch', href: '/contact' }]
+  const destinations = [
+    { label: 'Baked Goods', href: '/catalogue' },
+    { label: 'Menu & Prices', href: '/menu-prices' },
+    { label: 'Our Story', href: '/our-story' },
+    { label: 'Scenes', href: '/scenes' },
+    { label: 'Get in Touch', href: '/contact' },
+  ]
 
   return (
     <section className="home-pathways section-pad" aria-labelledby="home-pathways-title">
@@ -638,18 +430,14 @@ export function BakeryPageFrame({ children }: { children: React.ReactNode }) {
             <p>Made with care in Springs, South Africa.</p>
           </div>
           <nav aria-label="Footer navigation">
-            {[...navItems, { label: 'Get in touch', href: '/contact' }].map((item) => (
-              <Link href={item.href} key={item.href}>{item.label}</Link>
-            ))}
+            {navItems.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
+            <a href={bakingClassesWhatsAppUrl} target="_blank" rel="noreferrer">Baking Classes</a>
           </nav>
         </div>
       </footer>
     </main>
   )
 }
-
-const bakingClassesMessage = "Hello Tee's Warm Delights! I am interested in joining your baking classes. Please let me know how I can join and get more information."
-const bakingClassesWhatsAppUrl = `${whatsappUrl}?text=${encodeURIComponent(bakingClassesMessage)}`
 
 function BakingClassesInvite() {
   const [isVisible, setIsVisible] = useState(false)
@@ -767,6 +555,7 @@ export default function BakeryHomepage() {
   return (
     <main className="bakery-site">
       <Hero />
+      <HomeFeaturedProducts />
       <Welcome />
       <HomeDestinations />
       <BakingClassesInvite />

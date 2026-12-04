@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Home } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Home, Plus, ShoppingBag } from 'lucide-react'
 import { catalogueCategories, getProductWhatsAppUrl } from '@/lib/catalogue-products'
 import { parseRand, useCart } from '@/components/cart-provider'
 
@@ -42,10 +42,19 @@ export function CatalogueShop() {
             <div className="catalogue-grid">
               {category.products.map((product) => (
                 <article className={`catalogue-card${product.digital ? ' catalogue-card-digital' : ''}`} key={product.slug}>
-                  <Link className="catalogue-card-image" href={`/catalogue/${product.slug}`} aria-label={`View details for ${product.name}`}>
-                    <Image src={product.image} alt={product.imageAlt} fill unoptimized sizes="(max-width: 390px) 90vw, (max-width: 760px) 46vw, (max-width: 1100px) 30vw, 360px" />
-                    {product.digital && <span className="catalogue-format-tag">DIGITAL RECIPE</span>}
-                  </Link>
+                  <div className="catalogue-card-image-wrap">
+                    <Link className="catalogue-card-image" href={`/catalogue/${product.slug}`} aria-label={`View details for ${product.name}`}>
+                      <Image src={product.image} alt={product.imageAlt} fill unoptimized sizes="(max-width: 390px) 48vw, (max-width: 760px) 46vw, (max-width: 1100px) 30vw, 360px" />
+                      {product.digital && <span className="catalogue-format-tag">DIGITAL RECIPE</span>}
+                    </Link>
+                    <button className="catalogue-image-add" type="button" aria-label={`Add ${product.name} to cart`} title={`Add ${product.name} to cart`} onClick={() => {
+                      addItem({ id: product.slug, name: product.name, price: parseRand(product.price), image: product.image, imageAlt: product.imageAlt })
+                      setAddedProduct(product.name)
+                    }}>
+                      <ShoppingBag size={18} aria-hidden="true" />
+                      <Plus className="catalogue-image-add-plus" size={9} aria-hidden="true" />
+                    </button>
+                  </div>
                   <div className="catalogue-card-content">
                     <div className="catalogue-product-heading">
                       <h3>{product.name}</h3>
@@ -60,16 +69,10 @@ export function CatalogueShop() {
                     {product.digital && !product.recipeCount && <p className="catalogue-product-meta">Digital recipe eBook</p>}
                     <p className="catalogue-price">{product.price}</p>
                     <div className="catalogue-card-actions">
-                      <Link className="catalogue-details-action" href={`/catalogue/${product.slug}`}>View details</Link>
-                      <button className="catalogue-order-action" type="button" onClick={() => {
-                        addItem({ id: product.slug, name: product.name, price: parseRand(product.price), image: product.image, imageAlt: product.imageAlt })
-                        setAddedProduct(product.name)
-                      }}>
-                        Add to Cart <ArrowUpRight aria-hidden="true" />
-                      </button>
+                      <Link className="catalogue-details-action" href={`/catalogue/${product.slug}`}>View details <ArrowUpRight aria-hidden="true" /></Link>
+                      <a className="catalogue-whatsapp-link" href={getProductWhatsAppUrl(product)} target="_blank" rel="noreferrer">Ask Tee about availability</a>
                     </div>
                     {addedProduct === product.name && <span className="catalogue-cart-feedback" role="status">Added to your shared cart</span>}
-                    <a className="catalogue-whatsapp-link" href={getProductWhatsAppUrl(product)} target="_blank" rel="noreferrer">Ask Tee about availability</a>
                   </div>
                 </article>
               ))}
