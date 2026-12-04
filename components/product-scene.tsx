@@ -1,17 +1,19 @@
 'use client'
 
-import { Environment } from '@react-three/drei'
+import { Environment, useGLTF } from '@react-three/drei'
 import { Canvas, useFrame, useLoader } from '@react-three/fiber'
 import Image from 'next/image'
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import {
   ACESFilmicToneMapping,
+  Box3,
   BufferGeometry,
   DoubleSide,
   Float32BufferAttribute,
   MathUtils,
   SRGBColorSpace,
   TextureLoader,
+  Vector3,
   type Group,
 } from 'three'
 import type { ProductKind } from '@/lib/bakery-products'
@@ -302,70 +304,31 @@ function ProductPhotoRelief({ image }: { image: string }) {
   )
 }
 
+const productModels: Record<ProductKind, string> = {
+  biscuits: '/models/01_assorted_biscuits.glb',
+  muffins: '/models/02_muffins.glb',
+  'queen-cakes': '/models/03_queen_cakes.glb',
+  scones: '/models/04_scones.glb',
+  snowballs: '/models/05_snowballs.glb',
+  treats: '/models/06_homemade_treats.glb',
+}
+
 function ProductModel({ kind }: { kind: ProductKind }) {
-  if (kind === 'biscuits') {
-    return (
-      <group>
-        <Plate />
-        <Cookie position={[-0.43, -0.1, 0.05]} rotation={[0.18, 0.1, -0.12]} scale={0.82} color="#bf7744" style="jam" />
-        <Cookie position={[0.38, -0.04, 0.05]} rotation={[-0.1, 0.25, 0.08]} scale={0.92} color="#d9a05e" style="chocolate" />
-        <Cookie position={[0, 0.34, -0.2]} rotation={[0.12, -0.1, 0.18]} scale={0.76} color="#d49655" style="oat" />
-        <Cookie position={[-0.3, 0.18, 0.56]} rotation={[0.2, 0.15, 0.13]} scale={0.63} color="#c98248" style="shortbread" />
-      </group>
-    )
-  }
+  const { scene } = useGLTF(productModels[kind])
+  const model = useMemo(() => scene.clone(true), [scene])
+  const { center, scale } = useMemo(() => {
+    model.updateMatrixWorld(true)
+    const bounds = new Box3().setFromObject(model)
+    const size = bounds.getSize(new Vector3())
+    const center = bounds.getCenter(new Vector3())
+    const scale = 2.35 / Math.max(size.x, size.y, size.z, 0.001)
 
-  if (kind === 'muffins') {
-    return (
-      <group>
-        <Plate />
-        <Muffin position={[-0.44, -0.02, 0.12]} />
-        <Muffin position={[0.4, 0.06, -0.06]} />
-        <Muffin position={[0, 0.52, -0.34]} />
-      </group>
-    )
-  }
-
-  if (kind === 'queen-cakes') {
-    return (
-      <group>
-        <Plate />
-        <QueenCake position={[-0.46, -0.05, 0.05]} />
-        <QueenCake position={[0.42, 0.04, -0.06]} />
-        <QueenCake position={[0, 0.53, -0.38]} />
-      </group>
-    )
-  }
-
-  if (kind === 'scones') {
-    return (
-      <group>
-        <Plate />
-        <Scone position={[-0.38, 0.04, 0.03]} rotation={[0.08, 0.2, -0.16]} />
-        <Scone position={[0.38, 0.12, -0.02]} rotation={[-0.12, -0.14, 0.18]} />
-        <Scone position={[0, 0.38, -0.38]} rotation={[0.18, 0.3, -0.05]} scale={0.82} />
-      </group>
-    )
-  }
-
-  if (kind === 'snowballs') {
-    return (
-      <group>
-        <Plate />
-        <Snowball position={[-0.43, 0, 0.02]} scale={0.92} />
-        <Snowball position={[0.4, 0.03, -0.08]} scale={1.04} />
-        <Snowball position={[0, 0.48, -0.34]} scale={0.84} />
-      </group>
-    )
-  }
+    return { center: center.multiplyScalar(-scale), scale }
+  }, [model])
 
   return (
-    <group>
-      <Plate />
-      <Cookie position={[-0.48, 0.02, 0.08]} scale={0.66} color="#bf7744" style="jam" />
-      <Cookie position={[0.38, 0.08, -0.08]} scale={0.7} color="#d9a05e" style="chocolate" />
-      <Snowball position={[0.03, 0.24, 0.43]} scale={0.65} />
-      <Muffin position={[0.1, -0.02, -0.42]} />
+    <group position={center} scale={scale}>
+      <primitive object={model} dispose={null} />
     </group>
   )
 }
