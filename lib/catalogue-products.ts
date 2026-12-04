@@ -1,3 +1,5 @@
+import { productImageByCategory } from '@/lib/product-gallery'
+
 export type CatalogueCategoryId = 'biscuits' | 'scones-baked-goods' | 'recipe-ebooks'
 
 export type CatalogueProduct = {
@@ -20,9 +22,9 @@ export type CatalogueCategory = {
   products: CatalogueProduct[]
 }
 
-const biscuitsImage = '/images/biscuits.webp'
-const sconesImage = '/images/scones.webp'
-const ebooksImage = '/images/recipe-collection.webp'
+const biscuitsImage = productImageByCategory.biscuits
+const sconesImage = productImageByCategory.scones
+const ebooksImage = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-12-01%20at%2017.24.13-Pr9bzR23ChSmQFvG8H1Ez35mW2yEtu.jpeg'
 
 export const catalogueCategories: CatalogueCategory[] = [
   {
@@ -35,8 +37,8 @@ export const catalogueCategories: CatalogueCategory[] = [
         category: 'biscuits',
         name: 'Ginger and Romany Cream',
         price: 'R750',
-        image: biscuitsImage,
-        imageAlt: 'A selection of biscuits from Tee’s Warm Delights',
+        image: productImageByCategory.ginger,
+        imageAlt: 'Ginger biscuits from Tee’s Warm Delights',
         nameNeedsConfirmation: true,
       },
       {
@@ -62,8 +64,8 @@ export const catalogueCategories: CatalogueCategory[] = [
         category: 'biscuits',
         name: 'Shortbread Biscuits (Eet-S...)',
         price: 'R300',
-        image: biscuitsImage,
-        imageAlt: 'A selection of biscuits including shortbread from Tee’s Warm Delights',
+        image: productImageByCategory.shortbread,
+        imageAlt: 'Golden square shortbread biscuits from Tee’s Warm Delights',
         nameNeedsConfirmation: true,
       },
       {
@@ -109,13 +111,13 @@ export const catalogueCategories: CatalogueCategory[] = [
         quantity: '3L box',
       },
       {
-        slug: '5l-vanilla-custard-scones',
+        slug: '6l-vanilla-custard-scones',
         category: 'scones-baked-goods',
-        name: '5L Vanilla Custard Scones',
+        name: '6L Vanilla Custard Scones',
         price: 'R460',
         image: sconesImage,
-        imageAlt: 'Freshly baked scones from Tee’s Warm Delights',
-        quantity: '5L',
+        imageAlt: 'Golden vanilla custard scones from Tee’s Warm Delights',
+        quantity: '6L box',
       },
       {
         slug: 'vanilla-custard-scones-3l',
@@ -139,8 +141,8 @@ export const catalogueCategories: CatalogueCategory[] = [
         category: 'scones-baked-goods',
         name: 'Queen Cakes 6L',
         price: 'R550',
-        image: '/images/muffins.webp',
-        imageAlt: 'Small cakes from Tee’s Warm Delights',
+        image: sconesImage,
+        imageAlt: 'A selection of freshly baked treats from Tee’s Warm Delights',
         quantity: '6L',
       },
     ],

@@ -4,6 +4,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { bakeryProducts } from '@/lib/bakery-products'
+import { CartLink, MobileWhatsAppLink } from '@/components/global-actions'
+import { useCart, parseRand } from '@/components/cart-provider'
+import { galleryPhotos, productImageByCategory, teePortrait, teePortraitCloseup } from '@/lib/product-gallery'
 import {
   ArrowDown,
   ArrowRight,
@@ -33,46 +36,46 @@ const showcases = [
   {
     title: 'Assorted biscuits',
     eyebrow: 'A LITTLE SOMETHING SWEET',
-    image: '/images/biscuits.webp',
+    image: productImageByCategory.biscuits,
     imagePosition: '50% 53%',
     imageScale: 1.08,
-    alt: 'A circle crop of assorted homemade biscuits',
+    alt: galleryPhotos[17].alt,
     color: '#f5e6e2',
   },
   {
-    title: 'Muffins & queen cakes',
+    title: 'Berry scones',
     eyebrow: 'FRESH FROM THE OVEN',
-    image: '/images/muffins.webp',
-    imagePosition: '61% 55%',
+    image: galleryPhotos[15].src,
+    imagePosition: '50% 55%',
     imageScale: 1.08,
-    alt: 'A circle crop of freshly baked muffins and queen cakes',
+    alt: galleryPhotos[15].alt,
     color: '#f8f1e8',
   },
   {
-    title: 'Freshly baked scones',
-    eyebrow: 'A MOMENT TO SLOW DOWN',
-    image: '/images/scones.webp',
-    imagePosition: '51% 54%',
+    title: 'Colourful cookies',
+    eyebrow: 'A LITTLE JOY IN EVERY BITE',
+    image: productImageByCategory.cookies,
+    imagePosition: '50% 54%',
     imageScale: 1.08,
-    alt: 'A circle crop of freshly baked scones',
+    alt: galleryPhotos[19].alt,
     color: '#f0e3df',
   },
   {
-    title: 'Baking experiences',
-    eyebrow: 'LEARN, MAKE, TAKE HOME',
-    image: '/images/baking-studio.webp',
+    title: 'Chocolate biscuits',
+    eyebrow: 'COCOA AND CRUMB',
+    image: productImageByCategory.chocolate,
     imagePosition: '43% 55%',
     imageScale: 1.08,
-    alt: 'A circle crop of a hands-on baking experience',
+    alt: galleryPhotos[20].alt,
     color: '#f6eee3',
   },
   {
-    title: 'Baking recipe eBooks',
-    eyebrow: 'A LITTLE INSPIRATION',
-    image: '/images/recipe-collection.webp',
+    title: 'Hot cross buns',
+    eyebrow: 'BAKED FOR SHARING',
+    image: productImageByCategory.hotCrossBuns,
     imagePosition: '50% 54%',
     imageScale: 1.08,
-    alt: 'A circle crop of a baking recipe collection',
+    alt: galleryPhotos[29].alt,
     color: '#f4e7e8',
   },
 ]
@@ -137,12 +140,23 @@ const assortedSconePrices = {
   rows: [['6L Box', 'R550'], ['10L Bucket', 'R850'], ['20L Bucket', 'R1,600']],
 }
 
+const treatBoxPrices = {
+  caption: 'Treat boxes',
+  columns: ['Box', 'Includes', 'Price'],
+  rows: [
+    ['Box 1 · 6L', 'Plain scones · muffins · melting moments', 'R550'],
+    ['Box 2 · 6L', 'Jam tarts · plain scones · snowballs', 'R580'],
+    ['Box 3 · 10L', 'Plain scones · muffins · jam tarts · snowballs', 'R850'],
+  ],
+}
+
 const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Our delights', href: '/our-delights' },
   { label: 'Catalogue', href: '/catalogue' },
   { label: 'Menu & prices', href: '/menu-prices' },
   { label: 'Our story', href: '/our-story' },
+  { label: 'Scenes', href: '/scenes' },
 ]
 
 function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -185,15 +199,19 @@ export function Header() {
           Get in touch <ArrowUpRight size={14} strokeWidth={1.6} />
         </Link>
       </nav>
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        {menuOpen ? <X size={21} /> : <Menu size={21} />}
-      </button>
+      <div className="header-actions">
+        <MobileWhatsAppLink />
+        <CartLink />
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+      </div>
     </header>
   )
 }
@@ -458,12 +476,25 @@ export function Delights() {
 }
 
 function PriceTable({ table }: { table: { caption: string; columns: string[]; rows: string[][] } }) {
+  const { addItem } = useCart()
+  const caption = table.caption.toLowerCase()
+  const image = ['scone', 'muffin', 'queen cake'].some((term) => caption.includes(term)) ? productImageByCategory.scones : productImageByCategory.biscuits
+
   return (
     <div className="menu-table-scroll" tabIndex={0} aria-label={`Scrollable ${table.caption} price table`}>
-      <table className="menu-table">
+      <table className={`menu-table${table.caption === 'Treat boxes' ? ' menu-table-treat-boxes' : ''}`}>
         <caption>{table.caption}</caption>
         <thead><tr>{table.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
-        <tbody>{table.rows.map((row) => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th scope="row" key={`${row[0]}-${index}`}>{cell}</th> : <td key={`${row[0]}-${index}`}>{cell}</td>)}</tr>)}</tbody>
+        <tbody>{table.rows.map((row) => {
+          const label = row[0].toLowerCase()
+          const rowImage = label.includes('scone') ? productImageByCategory.scones : label.includes('snowball') ? productImageByCategory.snowballs : label.includes('ginger') ? productImageByCategory.ginger : label.includes('choc') ? productImageByCategory.chocolate : label.includes('shortbread') ? productImageByCategory.shortbread : label.includes('oat') ? productImageByCategory.oats : image
+          return <tr key={row[0]}>{row.map((cell, index) => {
+            if (index === 0) return <th scope="row" key={`${row[0]}-${index}`}><span className="price-product-name"><Image src={rowImage} alt="" width={36} height={36} unoptimized />{cell}</span></th>
+            const isPrice = cell.trim().startsWith('R')
+            const itemName = table.columns[index].toLowerCase() === 'price' ? `${row[0]} · ${table.caption}` : `${row[0]} · ${table.columns[index]}`
+            return <td key={`${row[0]}-${index}`}><span>{cell}</span>{isPrice && <button className="price-add-button" type="button" aria-label={`Add ${itemName} to cart`} onClick={() => addItem({ id: `menu-${table.caption}-${row[0]}-${table.columns[index]}`, name: itemName, price: parseRand(cell), image: rowImage, imageAlt: `A photograph from Tee’s Warm Delights bakery collection` })}>Add to cart</button>}</td>
+          })}</tr>
+        })}</tbody>
       </table>
     </div>
   )
@@ -475,7 +506,7 @@ export function MenuPrices() {
       <div className="page-width">
         <Reveal className="section-heading menu-heading">
           <div><p className="eyebrow"><span /> FROM TEE&apos;S KITCHEN</p><h2>Good things, <em>made to share.</em></h2></div>
-          <p className="section-intro">Browse the bakery&apos;s 2026 product list, transcribed from the supplied price sheets. Packaging is included; collection or delivery is arranged separately.</p>
+          <p className="section-intro">Browse the bakery&apos;s 2026 prices for biscuits, muffins, queen cakes, scones and sharing treat boxes. Listed packaging is included; collection or delivery is arranged separately.</p>
         </Reveal>
         <div className="menu-accordion">
           <details className="menu-group" open>
@@ -492,7 +523,20 @@ export function MenuPrices() {
             <PriceTable table={sconePrices} />
             <PriceTable table={assortedSconePrices} />
           </details>
+          <details className="menu-group">
+            <summary><span className="menu-group-number">04</span><span>Treat boxes</span><span className="menu-summary-note">3 ready-to-share boxes</span></summary>
+            <PriceTable table={treatBoxPrices} />
+          </details>
         </div>
+        <section className="ordering-information" aria-labelledby="ordering-information-title">
+          <h3 id="ordering-information-title">Ordering information</h3>
+          <ul>
+            <li>Prices apply to the sizes shown on the 2026 price list.</li>
+            <li>Prices include the baked goods and listed packaging.</li>
+            <li>Collection or delivery is arranged separately.</li>
+            <li>Please place larger orders in advance; products are made to order for freshness.</li>
+          </ul>
+        </section>
         <p className="menu-disclaimer">Prices are shown as listed on the supplied 2026 sheets. Please confirm current prices and availability when ordering.</p>
         <a className="button button-dark menu-order" href={`${whatsappUrl}?text=${encodeURIComponent('Hello Tee\'s Warm Delights, I\'d like to ask about your menu and prices.')}`} target="_blank" rel="noreferrer">Ask about an order <ArrowUpRight size={16} strokeWidth={1.5} /></a>
       </div>
@@ -503,15 +547,28 @@ export function MenuPrices() {
 
 export function About() {
   return (
-    <section className="about section-pad" id="about">
-      <Reveal className="about-inner page-width">
-        <p className="eyebrow"><span /> A LITTLE ABOUT US</p>
-        <h2>Good food. Warm company.<br /><em>A little bit of magic.</em></h2>
-        <p className="about-copy">Tee&apos;s Warm Delights is a bakery, coffee shop and baking studio built around the simple joy of making something delicious. We&apos;re here for the shared treats, the new skills and the small moments that stay with you.</p>
-        <div className="about-signoff"><Sparkles className="signoff-flower" size={18} strokeWidth={1.3} aria-hidden="true" /><span>Come as you are. Leave with something lovely.</span></div>
-      </Reveal>
-      <span className="about-decoration about-decoration-left" aria-hidden="true">T</span>
-      <span className="about-decoration about-decoration-right" aria-hidden="true">W</span>
+    <section className="about about-story section-pad" id="about">
+      <div className="page-width about-story-grid">
+        <Reveal className="about-story-photo-gallery">
+          <div className="about-story-photo about-story-photo-main">
+            <Image src={teePortrait.src} alt={teePortrait.alt} fill unoptimized sizes="(max-width: 760px) 60vw, 30vw" />
+            <span>TEE · TIYISELANI MALULEKE</span>
+          </div>
+          <div className="about-story-photo about-story-photo-closeup">
+            <Image src={teePortraitCloseup.src} alt={teePortraitCloseup.alt} fill unoptimized sizes="(max-width: 760px) 35vw, 18vw" />
+            <span>MEET TEE</span>
+          </div>
+        </Reveal>
+        <Reveal className="about-story-copy">
+          <p className="eyebrow"><span /> MEET TEE</p>
+          <h1>Made from a <em>dream.</em></h1>
+          <p>Tee, formally known as Tiyiselani Maluleke, is a self-taught baker whose journey is guided by a dream, a deep passion and a genuine love for baking.</p>
+          <p>In recent years, Tee began turning that love into something meaningful. Through patience, practice, creativity and a willingness to keep learning, she has grown her skills one bake at a time—creating homemade treats that bring people together.</p>
+          <p>What started as a personal dream has grown into Tee&apos;s Warm Delights, supported by a community of more than 100,000 followers and supporters across social media. Their encouragement reflects the joy people find in her creations and the care she puts into every batch.</p>
+          <p>Today, the brand represents more than baked goods. It is a story of determination, creativity and the courage to follow a dream, shared through warm moments and something delicious on the table.</p>
+          <div className="about-signoff"><Sparkles className="signoff-flower" size={18} strokeWidth={1.3} aria-hidden="true" /><span>Thank you for being part of the journey.</span></div>
+        </Reveal>
+      </div>
     </section>
   )
 }
@@ -532,6 +589,11 @@ export function Contact() {
         <Reveal className="contact-details">
           <div className="contact-detail"><span className="detail-number">01</span><div><span className="detail-label">FIND US</span><p><MapPin size={16} strokeWidth={1.5} /> Selcourt Estate<br /><span className="address-indent">Springs, South Africa</span></p></div></div>
           <div className="contact-detail"><span className="detail-number">02</span><div><span className="detail-label">ORDERS & ENQUIRIES</span><a href={whatsappUrl} target="_blank" rel="noreferrer">Chat with us on WhatsApp <ArrowUpRight size={14} strokeWidth={1.5} /></a></div></div>
+          <div className="social-links" aria-label="Tee’s Warm Delights social media">
+            <a href="https://www.instagram.com/tees_warmdelights" target="_blank" rel="noreferrer"><img src="https://thesvg.org/icons/instagram/default.svg" alt="" /><span>Instagram</span><strong>@tees_warmdelights</strong></a>
+            <a href="https://www.facebook.com/search/top?q=Tee%27s%20Warm%20Delights" target="_blank" rel="noreferrer"><img src="https://thesvg.org/icons/facebook/default.svg" alt="" /><span>Facebook</span><strong>Tee&apos;s Warm Delights</strong></a>
+            <a href="https://www.tiktok.com/@tees_warm_delghts" target="_blank" rel="noreferrer"><img src="https://thesvg.org/icons/tiktok/default.svg" alt="" /><span>TikTok</span><strong>@tees_warm_delghts</strong></a>
+          </div>
           <p className="collection-note">Collection and delivery arrangements are made separately. Please get in touch to discuss what works for you.</p>
         </Reveal>
       </div>

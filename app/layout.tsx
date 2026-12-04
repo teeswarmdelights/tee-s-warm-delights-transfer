@@ -1,6 +1,8 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { CartProvider } from '@/components/cart-provider'
+import { FloatingWhatsApp } from '@/components/global-actions'
 
 export const metadata: Metadata = {
   title: "Tee's Warm Delights | Baked with Love in Springs",
@@ -28,9 +30,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-background" data-scroll-behavior="smooth">
       <body className="font-sans antialiased">
-        {children}
+        <CartProvider>
+          {children}
+          <FloatingWhatsApp />
+        </CartProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
+
     </html>
   )
 }
