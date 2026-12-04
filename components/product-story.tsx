@@ -33,7 +33,7 @@ export default function ProductStory({ product }: { product: BakeryProduct }) {
 
   return (
     <div className={`product-story product-story--${product.kind}`} id="product-story" ref={storyRef}>
-      <ProductScene kind={product.kind} image={product.image} storyRef={storyRef} />
+      <ProductScene image={product.image} storyRef={storyRef} />
       {product.sections.map((section, index) => (
         <section className={`product-story-panel product-story-panel-${index + 1}`} key={section.eyebrow}>
           <div className="product-story-glow" aria-hidden="true" />
